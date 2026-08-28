@@ -1,16 +1,19 @@
+"use strict";
+
 const axios = require("axios");
 const ytSearch = require("yt-search");
 
 module.exports = {
   config: {
     name: "sing3",
-    version: "25.2",
+    version: "1.0",
     author: "Bokkor x69",
     role: 0,
     description: {
-      en: "Music Downloader"
+      en: "Search and download songs using Sing2 API"
     },
-    category: "audio"
+    category: "audio",
+    aliases: ["song3", "music3"]
   },
 
   onStart: async ({ api, args, event }) => {
@@ -22,7 +25,7 @@ module.exports = {
       );
     }
 
-    const keyword = args.join(" ");
+    const keyword = args.join(" ").trim();
 
     try {
       api.setMessageReaction(
@@ -32,14 +35,17 @@ module.exports = {
         true
       );
 
+      // YouTube Search
       let results = [];
 
-      // YouTube Search
       try {
-        const searchResult = await ytSearch(keyword);
-        results = searchResult.videos.slice(0, 1);
+        const search = await ytSearch(keyword);
+
+        if (search && Array.isArray(search.videos)) {
+          results = search.videos.slice(0, 1);
+        }
       } catch (err) {
-        console.log("YT-SEARCH ERROR:", err.message);
+        console.log("[SING3] Search failed:", err.message);
       }
 
       if (!results.length) {
@@ -59,30 +65,34 @@ module.exports = {
 
       const video = results[0];
 
-      console.log("YouTube URL:", video.url);
+      console.log(`[SING3] Found: ${video.title}`);
 
-      // New SingXarafat API
-      const finalURL =
-        `https://singxarafat-production.up.railway.app/fast?url=${encodeURIComponent(video.url)}`;
+      // ─────────────────────────────────────────────
+      // SING2 API
+      // ─────────────────────────────────────────────
 
-      console.log("Download API:", finalURL);
+      const apiURL =
+        `https://core.apis-noob-x69.rf.gd/api/sing2?url=` +
+        encodeURIComponent(video.url);
 
-      let res;
+      let response;
 
       try {
-        res = await axios({
-          url: finalURL,
+        console.log("[SING3] Downloading audio...");
+
+        response = await axios({
           method: "GET",
+          url: apiURL,
           responseType: "stream",
-          timeout: 60000,
+          timeout: 90000,
+          maxRedirects: 5,
           headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
-          },
-          maxRedirects: 5
+            "User-Agent": "Mozilla/5.0",
+            "Accept": "audio/mpeg,audio/*,*/*"
+          }
         });
-      } catch (axiosErr) {
-        console.log("DOWNLOAD API ERROR:", axiosErr.message);
+      } catch (err) {
+        console.log("[SING3] API failed:", err.message);
 
         api.setMessageReaction(
           "❌",
@@ -92,13 +102,13 @@ module.exports = {
         );
 
         return api.sendMessage(
-          `𝐀𝐏𝐈 𝐫𝐞𝐪𝐮𝐞𝐬𝐭 𝐟𝐚𝐢𝐥𝐞𝐝.\n𝐑𝐞𝐚𝐬𝐨𝐧: ${axiosErr.message}`,
+          "𝐒𝐨𝐧𝐠 𝐝𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐟𝐚𝐢𝐥𝐞𝐝. 😿",
           event.threadID,
           event.messageID
         );
       }
 
-      if (!res || res.status !== 200) {
+      if (!response || response.status !== 200) {
         api.setMessageReaction(
           "❌",
           event.messageID,
@@ -107,11 +117,13 @@ module.exports = {
         );
 
         return api.sendMessage(
-          `𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐟𝐚𝐢𝐥𝐞𝐝.\n𝐒𝐭𝐚𝐭𝐮𝐬: ${res?.status || "Unknown"}`,
+          "𝐒𝐨𝐧𝐠 𝐝𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐟𝐚𝐢𝐥𝐞𝐝. 😿",
           event.threadID,
           event.messageID
         );
       }
+
+      console.log("[SING3] Audio stream received");
 
       api.setMessageReaction(
         "✅",
@@ -120,18 +132,23 @@ module.exports = {
         true
       );
 
-      // Send audio
+      // ─────────────────────────────────────────────
+      // SEND AUDIO
+      // ─────────────────────────────────────────────
+
       await api.sendMessage(
         {
-          body: `𝐇𝐞𝐫𝐞 𝐘𝐨𝐮 𝐒𝐨𝐧𝐠 𝐁𝐚𝐛𝐲 >𝟑 🎀`,
-          attachment: res.data
+          body: "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐒𝐨𝐧𝐠 𝐁𝐚𝐛𝐲 >𝟑 🎀",
+          attachment: response.data
         },
         event.threadID,
         event.messageID
       );
 
+      console.log("[SING3] Song sent successfully");
+
     } catch (err) {
-      console.log("SING ERROR:", err);
+      console.log("[SING3] Failed:", err.message);
 
       api.setMessageReaction(
         "❌",
@@ -141,7 +158,7 @@ module.exports = {
       );
 
       return api.sendMessage(
-        `𝐅𝐚𝐢𝐥𝐞𝐝 𝐭𝐨 𝐟𝐞𝐭𝐜𝐡 𝐚𝐮𝐝𝐢𝐨.\n𝐑𝐞𝐚𝐬𝐨𝐧: ${err.message}`,
+        "𝐅𝐚𝐢𝐥𝐞𝐝 𝐭𝐨 𝐟𝐞𝐭𝐜𝐡 𝐚𝐮𝐝𝐢𝐨. 😿",
         event.threadID,
         event.messageID
       );
