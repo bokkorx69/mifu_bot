@@ -2,31 +2,27 @@
   {
     "key": "c_user",
     "value": "61592789681449",
-    "expires": "2027-08-28T11:14:13.000Z",
-    "maxAge": 31536000,
+    "expires": "2027-08-28T15:51:05.000Z",
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.201Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.288Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "datr",
     "value": "L9w0asUYbmfbNLV4rSqhoSNJ",
+    "expires": "2027-07-24T06:05:25.000Z",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.202Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.291Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "fr",
-    "value": "1Fs8lX17vJR4UuKQt.AWdnier1VZyMzDf7xiqCHGCBKY2FnGypNcEyPOUXmrs6yrOxaPE.BqkW2F..AAA.0.0.BqkW2F.AWdwVJOioVeANw2-M54bk5IDvEw",
-    "expires": "2026-11-26T11:14:13.000Z",
+    "value": "1VTguqelTa8DbVH3G.AWfcWY7UsU7rgFJrer5ao8qLKvYDz-OQki1TGd_lHcWLTbzHu_g.Bqka5y..AAA.0.0.Bqka6V.AWfBG7XSuypGE1buJSI60Az6o5Y",
+    "expires": "2026-11-26T15:51:49.000Z",
     "maxAge": 7776000,
     "domain": "facebook.com",
     "path": "/",
@@ -36,62 +32,53 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.202Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.291Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "sb",
     "value": "2vpYaG2r6TbBdHwflPie0tag",
+    "expires": "2027-10-02T15:51:04.000Z",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.203Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.292Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "xs",
-    "value": "34%3AfnhOS7-qJAmb0g%3A2%3A1787908413%3A-1%3A-1%3A%3AAcx6JPMc89Go8_BPaZ5kZNw-UNqKmjOAg-uSyhcZHw",
-    "expires": "2027-08-28T11:14:13.000Z",
-    "maxAge": 31536000,
+    "value": "4%3AgKVsSM_tmk9bFQ%3A2%3A1787932271%3A-1%3A-1%3A%3AAcw0lEs2Fma6nyprM2VWXg6u7kIHheLQh0m6cxWzhg",
+    "expires": "2027-08-28T15:51:05.000Z",
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "httpOnly": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.203Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.293Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "c_user",
     "value": "61592789681449",
-    "expires": "2027-08-28T11:14:13.000Z",
-    "maxAge": 31536000,
+    "expires": "2027-08-28T15:51:05.000Z",
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.201Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.288Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "datr",
     "value": "L9w0asUYbmfbNLV4rSqhoSNJ",
+    "expires": "2027-07-24T06:05:25.000Z",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.202Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.291Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "fr",
-    "value": "1Fs8lX17vJR4UuKQt.AWdnier1VZyMzDf7xiqCHGCBKY2FnGypNcEyPOUXmrs6yrOxaPE.BqkW2F..AAA.0.0.BqkW2F.AWdwVJOioVeANw2-M54bk5IDvEw",
-    "expires": "2026-11-26T11:14:13.000Z",
+    "value": "1VTguqelTa8DbVH3G.AWfcWY7UsU7rgFJrer5ao8qLKvYDz-OQki1TGd_lHcWLTbzHu_g.Bqka5y..AAA.0.0.Bqka6V.AWfBG7XSuypGE1buJSI60Az6o5Y",
+    "expires": "2026-11-26T15:51:49.000Z",
     "maxAge": 7776000,
     "domain": "facebook.com",
     "path": "/",
@@ -101,38 +88,33 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.202Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.291Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "sb",
     "value": "2vpYaG2r6TbBdHwflPie0tag",
+    "expires": "2027-10-02T15:51:04.000Z",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.203Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.292Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "xs",
-    "value": "34%3AfnhOS7-qJAmb0g%3A2%3A1787908413%3A-1%3A-1%3A%3AAcx6JPMc89Go8_BPaZ5kZNw-UNqKmjOAg-uSyhcZHw",
-    "expires": "2027-08-28T11:14:13.000Z",
-    "maxAge": 31536000,
+    "value": "4%3AgKVsSM_tmk9bFQ%3A2%3A1787932271%3A-1%3A-1%3A%3AAcw0lEs2Fma6nyprM2VWXg6u7kIHheLQh0m6cxWzhg",
+    "expires": "2027-08-28T15:51:05.000Z",
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "httpOnly": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:54.203Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:36.293Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   },
   {
     "key": "fr",
-    "value": "1OIORx12xMrJSrB9O.AWdVqezp0i4HN-DF6LFz-4YeCI1i2orxFvdQXZHOpKlR7Jvn-GA.BqkVFC..AAA.0.0.BqkW1_.AWdnMmdQIFKVFMJmHTphnijsVcU",
-    "expires": "2026-11-26T11:14:07.000Z",
+    "value": "1VTguqelTa8DbVH3G.AWfcWY7UsU7rgFJrer5ao8qLKvYDz-OQki1TGd_lHcWLTbzHu_g.Bqka5y..AAA.0.0.Bqka6V.AWfBG7XSuypGE1buJSI60Az6o5Y",
+    "expires": "2026-11-26T15:51:49.000Z",
     "maxAge": 7776000,
     "domain": "messenger.com",
     "path": "/",
@@ -142,7 +124,7 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T11:13:58.186Z",
-    "lastAccessed": "2026-08-28T11:14:06.951Z"
+    "creation": "2026-08-28T15:51:39.266Z",
+    "lastAccessed": "2026-08-28T15:51:50.148Z"
   }
 ]
