@@ -4,7 +4,7 @@ const path = require("path");
 const Jimp = require("jimp");
 
 const apiUrll = "https://api.nazrul.run.place";
-const apiKey = "napi_00109790837e441b30b52b93d0ae01b6d570cfb42108c139785d1a5ad2153f80";
+const apiKey = "bokkor_x69";
 const TEMP_FILES = new Set();
 
 async function saveImage(url, name) {

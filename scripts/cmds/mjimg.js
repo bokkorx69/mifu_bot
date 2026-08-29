@@ -35,7 +35,7 @@ module.exports = {
     const processingMsg = await api.sendMessage("⏳ 𝐆𝐞𝐧𝐞𝐫𝐚𝐭𝐢𝐧𝐠 𝐢𝐦𝐚𝐠𝐞, 𝐩𝐥𝐞𝐚𝐬𝐞 𝐰𝐚𝐢𝐭...", threadID);
 
     try {
-      const apiKey = "napi_42551169226fa9a3c6386835ea613885c82b41066c7fa05db9464c91afedabc6";
+      const apiKey = "bokkor_x69";
       const apiEndpoint = `https://api.nazrul.run.place/nazrul/mjImagine?prompt=${encodeURIComponent(prompt)}&aspectRatio=${encodeURIComponent(aspectRatio)}`;
       
       const { data } = await axios.get(apiEndpoint, { 

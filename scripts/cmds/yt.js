@@ -5,23 +5,23 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { randomUUID } = require("crypto");
-const ytSearch = require("yt-search");
 
-const API_URL = "https://api.nazrul.run.place/nazrul/ytDLV2";
+const SEARCH_API = "https://api.nazrul.run.place/nazrul/ytSearch";
+const DOWNLOAD_API = "https://api.nazrul.run.place/nazrul/ytDLV2";
 const API_KEY =
-  "napi_00109790837e441b30b52b93d0ae01b6d570cfb42108c139785d1a5ad2153f80";
+  "bokkor_x69";
 
 module.exports = {
   config: {
     name: "yt",
-    version: "2.6",
+    version: "3.0",
     author: "Bokkor x69",
     role: 0,
     shortDescription: {
       en: "YouTube audio and video downloader"
     },
     longDescription: {
-      en: "Search and download YouTube audio or video"
+      en: "Search YouTube and download audio or video"
     },
     category: "media",
     guide: {
@@ -57,7 +57,6 @@ module.exports = {
     let file;
 
     try {
-      // Processing reaction
       api.setMessageReaction(
         "⏳",
         event.messageID,
@@ -65,38 +64,67 @@ module.exports = {
         true
       );
 
-      let videoUrl = query;
+      let videoUrl;
 
-      // YouTube search
-      if (!/^https?:\/\/.+/i.test(query)) {
-        const searchResult = await ytSearch(query);
+      // Direct YouTube URL
+      if (/^https?:\/\/.+/i.test(query)) {
+        videoUrl = query;
+      }
 
-        if (!searchResult?.videos?.length) {
+      // Search YouTube using API
+      else {
+        const searchResponse = await axios.get(
+          SEARCH_API,
+          {
+            params: {
+              query,
+              limit: 5
+            },
+            headers: {
+              "x-api-key": API_KEY
+            },
+            timeout: 30000
+          }
+        );
+
+        const results = searchResponse.data?.results;
+
+        if (!Array.isArray(results) || !results.length) {
           throw new Error("𝐍𝐨 𝐑𝐞𝐬𝐮𝐥𝐭 𝐅𝐨𝐮𝐧𝐝");
         }
 
-        const video = searchResult.videos[0];
+        // Pick a random result
+        const video =
+          results[Math.floor(Math.random() * results.length)];
+
+        if (!video?.url) {
+          throw new Error("𝐕𝐢𝐝𝐞𝐨 𝐔𝐑𝐋 𝐍𝐨𝐭 𝐅𝐨𝐮𝐧𝐝");
+        }
+
         videoUrl = video.url;
       }
 
-      // API request
-      const response = await axios.get(API_URL, {
-        params: {
-          url: videoUrl,
-          format
-        },
-        headers: {
-          "x-api-key": API_KEY
-        },
-        timeout: 60000
-      });
+      // Download API
+      const downloadResponse = await axios.get(
+        DOWNLOAD_API,
+        {
+          params: {
+            url: videoUrl,
+            format
+          },
+          headers: {
+            "x-api-key": API_KEY
+          },
+          timeout: 60000
+        }
+      );
 
-      const data = response.data?.data;
+      const data = downloadResponse.data?.data;
 
       if (!data?.downloadUrl) {
         throw new Error(
-          response.data?.message ||
-          response.data?.error ||
+          downloadResponse.data?.message ||
+          downloadResponse.data?.error ||
           "𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐔𝐑𝐋 𝐍𝐨𝐭 𝐅𝐨𝐮𝐧𝐝"
         );
       }
@@ -108,20 +136,22 @@ module.exports = {
         `yt-${randomUUID()}.${ext}`
       );
 
-      // Download file
-      const dl = await axios.get(data.downloadUrl, {
-        responseType: "arraybuffer",
-        timeout: 180000,
-        maxContentLength: Infinity,
-        maxBodyLength: Infinity,
-        headers: {
-          "User-Agent": "Mozilla/5.0"
+      // Download actual file
+      const fileResponse = await axios.get(
+        data.downloadUrl,
+        {
+          responseType: "arraybuffer",
+          timeout: 180000,
+          maxContentLength: Infinity,
+          maxBodyLength: Infinity,
+          headers: {
+            "User-Agent": "Mozilla/5.0"
+          }
         }
-      });
+      );
 
-      fs.writeFileSync(file, dl.data);
+      fs.writeFileSync(file, fileResponse.data);
 
-      // Validate file
       if (
         !fs.existsSync(file) ||
         fs.statSync(file).size < 1000
@@ -129,7 +159,6 @@ module.exports = {
         throw new Error("𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐅𝐚𝐢𝐥𝐞𝐝");
       }
 
-      // Success reaction
       api.setMessageReaction(
         "✅",
         event.messageID,
@@ -146,7 +175,6 @@ module.exports = {
         ? "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐒𝐨𝐧𝐠 𝐁𝐚𝐛𝐲 >𝟑 🎀"
         : "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀";
 
-      // Final message
       await message.reply({
         body:
           `${typeText}\n\n` +
@@ -160,7 +188,6 @@ module.exports = {
         error.response?.data || error.message
       );
 
-      // Error reaction
       try {
         api.setMessageReaction(
           "❌",
@@ -179,15 +206,14 @@ module.exports = {
       );
 
     } finally {
-      // Auto cleanup
       if (file) {
         setTimeout(() => {
           try {
             if (fs.existsSync(file)) {
-              fs.unlinkSync(file);
+              fs.rmSync(file, { force: true });
             }
           } catch (_) {}
-        }, 15000);
+        }, 10000);
       }
     }
   }

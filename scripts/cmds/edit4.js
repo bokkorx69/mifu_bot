@@ -18,7 +18,7 @@ config:{
 onStart:async({message,event,args,api})=>{
 
  const API="https://api.nazrul.run.place/nazrul/editEm";
- const KEY="napi_00109790837e441b30b52b93d0ae01b6d570cfb42108c139785d1a5ad2153f80";
+ const KEY="bokkor_x69";
 
  const modelList=[
   ["10224","GPT Image 2","gpt2"],
