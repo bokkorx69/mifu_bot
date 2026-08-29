@@ -2,17 +2,11 @@
   {
     "key": "c_user",
     "value": "61592789681449",
-    "expires": "2027-08-28T18:49:15.000Z",
-    "maxAge": 31536000,
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.789Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.609Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "datr",
@@ -20,13 +14,13 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.795Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.614Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "fr",
-    "value": "1Dej7U6gzVQHBbyfv.AWeRpPlZ9DMTbwyp0arCGopl3oc_XkBZwLn8nZA-nxa8eaSTly4.Bqkdgr..AAA.0.0.Bqkdgr.AWe0-dXY__OyiSNyQGSbrw33sfI",
-    "expires": "2026-11-26T18:49:15.000Z",
+    "value": "1xUBpzOMvhghVWhhL.AWe7UOS5Byo7flzzL6zqVhWHhBnEOiULge_wL4sPAwHWv3yyY04.BqkdUt..AAA.0.0.BqkrQ2.AWe2q7f0WwX66Q1GGn7kQQIYJdk",
+    "expires": "2026-11-27T10:28:06.000Z",
     "maxAge": 7776000,
     "domain": "facebook.com",
     "path": "/",
@@ -36,8 +30,8 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.795Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.623Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "sb",
@@ -45,39 +39,26 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.797Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.630Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "xs",
     "value": "35%3Aw-7NhydIpMUneA%3A2%3A1787942184%3A-1%3A-1%3A%3AAczoa-12dh2iuTAp6U54BAq6iC79szKfwXJRj1PhhQ",
-    "expires": "2027-08-28T18:49:15.000Z",
-    "maxAge": 31536000,
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "httpOnly": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.798Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.630Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "c_user",
     "value": "61592789681449",
-    "expires": "2027-08-28T18:49:15.000Z",
-    "maxAge": 31536000,
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.789Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.609Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "datr",
@@ -85,13 +66,13 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.795Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.614Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "fr",
-    "value": "1Dej7U6gzVQHBbyfv.AWeRpPlZ9DMTbwyp0arCGopl3oc_XkBZwLn8nZA-nxa8eaSTly4.Bqkdgr..AAA.0.0.Bqkdgr.AWe0-dXY__OyiSNyQGSbrw33sfI",
-    "expires": "2026-11-26T18:49:15.000Z",
+    "value": "1xUBpzOMvhghVWhhL.AWe7UOS5Byo7flzzL6zqVhWHhBnEOiULge_wL4sPAwHWv3yyY04.BqkdUt..AAA.0.0.BqkrQ2.AWe2q7f0WwX66Q1GGn7kQQIYJdk",
+    "expires": "2026-11-27T10:28:06.000Z",
     "maxAge": 7776000,
     "domain": "facebook.com",
     "path": "/",
@@ -101,8 +82,8 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.795Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.623Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "sb",
@@ -110,29 +91,22 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.797Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.630Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "xs",
     "value": "35%3Aw-7NhydIpMUneA%3A2%3A1787942184%3A-1%3A-1%3A%3AAczoa-12dh2iuTAp6U54BAq6iC79szKfwXJRj1PhhQ",
-    "expires": "2027-08-28T18:49:15.000Z",
-    "maxAge": 31536000,
     "domain": "facebook.com",
     "path": "/",
-    "secure": true,
-    "httpOnly": true,
-    "extensions": [
-      "SameSite=None"
-    ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:54.798Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:52.630Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   },
   {
     "key": "fr",
-    "value": "1xUBpzOMvhghVWhhL.AWfKJ_9WWzvKj_HzoYXgSz2fP_MufuRJm6aM0Rtqv4kf2oZWkmc.BqkdUt..AAA.0.0.Bqkdgk.AWe0WJ5695Z6hwpUjWY3PHoZnqQ",
-    "expires": "2026-11-26T18:49:08.000Z",
+    "value": "1xUBpzOMvhghVWhhL.AWe7UOS5Byo7flzzL6zqVhWHhBnEOiULge_wL4sPAwHWv3yyY04.BqkdUt..AAA.0.0.BqkrQ2.AWe2q7f0WwX66Q1GGn7kQQIYJdk",
+    "expires": "2026-11-27T10:28:06.000Z",
     "maxAge": 7776000,
     "domain": "messenger.com",
     "path": "/",
@@ -142,7 +116,7 @@
       "SameSite=None"
     ],
     "hostOnly": false,
-    "creation": "2026-08-28T18:48:58.259Z",
-    "lastAccessed": "2026-08-28T18:49:09.007Z"
+    "creation": "2026-08-29T10:27:56.393Z",
+    "lastAccessed": "2026-08-29T10:28:08.153Z"
   }
 ]
