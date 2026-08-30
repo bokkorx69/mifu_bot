@@ -71,10 +71,10 @@ module.exports = {
 💖 ꜱᴛᴀʏ ᴘᴏꜱɪᴛɪᴠᴇ, ꜱᴛᴀʏ ᴜᴘᴅᴀᴛᴇᴅ
 — ʟᴏᴠᴇ ꜰᴏᴍ ♡︎ 𝐘𝐨𝐮𝐫 𝐌𝐢𝐟𝐮 ♡︎
 
-👑 ᴍʏ ᴏᴡɴᴇʀ: Bokkor x69
+👑 ᴍʏ ᴏᴡɴᴇʀ: ♡︎ 𝐁𝐨𝐤𝐤𝐨𝐫 𝐱𝟔𝟗 ♡︎
 ╰─────────────⭑`;
 
-        await api.changeNickname("Goat Bot", threadID, botID);
+        await api.changeNickname("♡︎ 𝐘𝐨𝐮𝐫 𝐌𝐢𝐟𝐮 ♡︎", threadID, botID);
         return api.sendMessage(botJoinMessage, threadID);
       }
 

@@ -8,22 +8,25 @@ const { randomUUID } = require("crypto");
 
 const SEARCH_API = "https://api.nazrul.run.place/nazrul/ytSearch";
 const DOWNLOAD_API = "https://api.nazrul.run.place/nazrul/ytDLV2";
-const API_KEY =
-  "bokkor_x69";
+const API_KEY = "bokkor_x69";
 
 module.exports = {
   config: {
     name: "yt",
-    version: "3.0",
+    version: "3.1",
     author: "Bokkor x69",
     role: 0,
+
     shortDescription: {
       en: "YouTube audio and video downloader"
     },
+
     longDescription: {
       en: "Search YouTube and download audio or video"
     },
+
     category: "media",
+
     guide: {
       en: "{pn} -a <song name>\n{pn} -v <video name>"
     }
@@ -93,7 +96,6 @@ module.exports = {
           throw new Error("𝐍𝐨 𝐑𝐞𝐬𝐮𝐥𝐭 𝐅𝐨𝐮𝐧𝐝");
         }
 
-        // Pick a random result
         const video =
           results[Math.floor(Math.random() * results.length)];
 
@@ -104,20 +106,59 @@ module.exports = {
         videoUrl = video.url;
       }
 
-      // Download API
-      const downloadResponse = await axios.get(
-        DOWNLOAD_API,
-        {
-          params: {
-            url: videoUrl,
-            format
-          },
-          headers: {
-            "x-api-key": API_KEY
-          },
-          timeout: 60000
+      // Download API with Fast Auto Retry
+      let downloadResponse;
+      let lastError;
+
+      const MAX_RETRIES = 3;
+
+      for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+        try {
+          downloadResponse = await axios.get(
+            DOWNLOAD_API,
+            {
+              params: {
+                url: videoUrl,
+                format
+              },
+              headers: {
+                "x-api-key": API_KEY
+              },
+              timeout: 30000
+            }
+          );
+
+          const retryData = downloadResponse.data?.data;
+
+          if (!retryData?.downloadUrl) {
+            throw new Error(
+              downloadResponse.data?.message ||
+              downloadResponse.data?.error ||
+              "𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐔𝐑𝐋 𝐍𝐨𝐭 𝐅𝐨𝐮𝐧𝐝"
+            );
+          }
+
+          // Success
+          break;
+
+        } catch (retryError) {
+          lastError = retryError;
+
+          console.error(
+            `[YT RETRY] ${attempt}/${MAX_RETRIES}:`,
+            retryError.response?.data || retryError.message
+          );
+
+          if (attempt === MAX_RETRIES) {
+            throw lastError;
+          }
+
+          // Fast retry delay: 500ms, then 1000ms
+          await new Promise(resolve =>
+            setTimeout(resolve, attempt * 500)
+          );
         }
-      );
+      }
 
       const data = downloadResponse.data?.data;
 
@@ -167,8 +208,7 @@ module.exports = {
       );
 
       const processTime = (
-        (Date.now() - startTime) /
-        1000
+        (Date.now() - startTime) / 1000
       ).toFixed(2);
 
       const typeText = isAudio

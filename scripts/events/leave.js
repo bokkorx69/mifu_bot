@@ -355,7 +355,7 @@ module.exports = {
       fs.writeFileSync(imgPath, imageBuffer);
 
       await api.sendMessage({
-        body: "",
+        body: "♡︎ তুই গ্রুপে থাকার যোগ্য না\n\nলিভ নেউয়ার জন্য ধন্যবাদ 🤢 ♡︎",
         attachment: fs.createReadStream(imgPath)
       }, threadID);
 
