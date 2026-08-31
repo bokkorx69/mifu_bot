@@ -42,5 +42,6 @@
       "timeToUnsend": 10
     }
   },
-  "commandUnload": []
+  "commandUnload": [],
+  "commandEventUnload": []
 }

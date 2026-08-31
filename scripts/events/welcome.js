@@ -377,7 +377,7 @@ module.exports = {
         fs.writeFileSync(imgPath, imageBuffer);
 
         await api.sendMessage({
-          body: "♡︎ 𝐖𝐞𝐥𝐜𝐨𝐦𝐞 𝐓𝐨 𝐘𝐨𝐮𝐫 𝐆𝐫𝐨𝐮𝐩 ♡︎", // টেক্সট ছাড়াই সম্পূর্ণ ইমেজ মেসেজ সেন্ড করবে
+          body: "♡︎ 𝐖𝐞𝐥𝐜𝐨𝐦𝐞 𝐓𝐨 𝐎𝐮𝐫 𝐆𝐫𝐨𝐮𝐩 ♡︎", // টেক্সট ছাড়াই সম্পূর্ণ ইমেজ মেসেজ সেন্ড করবে
           attachment: fs.createReadStream(imgPath),
           mentions: [{ tag: fullName, id: userId }]
         }, threadID);
