@@ -1,5 +1,6 @@
-const axios = require('axios');
+const axios = require("axios");
 const mongoose = require("mongoose");
+
 const { Schema, model } = mongoose;
 
 const vipSchema = new Schema({
@@ -7,30 +8,62 @@ const vipSchema = new Schema({
   name: { type: String, default: "" },
   expiry: { type: Number, default: 0 }
 });
+
 const VIP = mongoose.models.VIP || model("VIP", vipSchema);
 
 function toQuizFont(text) {
   const map = {
     A: "𝐀", B: "𝐁", C: "𝐂", D: "𝐃", E: "𝐄", F: "𝐅", G: "𝐆", H: "𝐇", I: "𝐈", J: "𝐉", K: "𝐊", L: "𝐋", M: "𝐌",
     N: "𝐍", O: "𝐎", P: "𝐏", Q: "𝐐", R: "𝐑", S: "𝐒", T: "𝐓", U: "𝐔", V: "𝐕", W: "𝐖", X: "𝐗", Y: "𝐘", Z: "𝐙",
+
     a: "𝐚", b: "𝐛", c: "𝐜", d: "𝐝", e: "𝐞", f: "𝐟", g: "𝐠", h: "𝐡", i: "𝐢", j: "𝐣", k: "𝐤", l: "𝐥", m: "𝐦",
     n: "𝐧", o: "𝐨", p: "𝐩", q: "𝐪", r: "𝐫", s: "𝐬", t: "𝐭", u: "𝐮", v: "𝐯", w: "𝐰", x: "𝐱", y: "𝐲", z: "𝐳",
-    "0": "𝟎", "1": "𝟏", "2": "𝟐", "3": "𝟑", "4": "𝟒", "5": "𝟓", "6": "𝟔", "7": "𝟕", "8": "𝟖", "9": "𝟗",
-    " ": " ", ".": ".", ",": ",", "!": "!", "?": "?", ":": ":", "-": "-", "\n": "\n", "(": "(", ")": ")", "'": "'"
+
+    "0": "𝟎", "1": "𝟏", "2": "𝟐", "3": "𝟑", "4": "𝟒",
+    "5": "𝟓", "6": "𝟔", "7": "𝟕", "8": "𝟖", "9": "𝟗",
+
+    " ": " ",
+    ".": ".",
+    ",": ",",
+    "!": "!",
+    "?": "?",
+    ":": ":",
+    "-": "-",
+    "_": "_",
+    "@": "@",
+    "/": "/",
+    "\n": "\n",
+    "(": "(",
+    ")": ")",
+    "'": "'"
   };
-  return text.split("").map(char => map[char] || char).join("");
+
+  return String(text)
+    .split("")
+    .map(char => map[char] || char)
+    .join("");
 }
+
+const formatNum = (num) => {
+  const number = Number(num);
+
+  if (isNaN(number)) return "0";
+
+  return number.toLocaleString("en-US");
+};
+
+const yesNo = (value) => value ? "Yes" : "No";
 
 module.exports = {
   config: {
-    name: 'tikstalk',
-    aliases: ['stalktik', 'tikinfo', 'tiktok', 'ttinfo'],
+    name: "tikstalk",
+    aliases: ["stalktik", "tikinfo", "tiktok", "ttinfo"],
     prefix: false,
-    author: 'Bokkor x69',
+    author: "Bokkor x69",
     countDown: 2,
     role: 0,
-    description: toQuizFont('Show a TikTok user profile (VIP only)'),
-    category: toQuizFont('VIP')
+    description: toQuizFont("Show a TikTok user profile (VIP only)"),
+    category: toQuizFont("VIP")
   },
 
   onStart: async function ({ message, args, event, api }) {
@@ -38,111 +71,255 @@ module.exports = {
     const threadID = event.threadID;
     const messageID = event.messageID;
 
-    // VIP Checker
+    // VIP CHECKER
     let activeVIP;
+
     try {
-      activeVIP = await VIP.findOne({ uid: senderID, expiry: { $gt: Date.now() } });
+      activeVIP = await VIP.findOne({
+        uid: senderID,
+        expiry: { $gt: Date.now() }
+      });
     } catch (e) {
-      if (api && api.sendMessage) {
-        await api.sendMessage(toQuizFont(`Database error: ${e.message}`), threadID, messageID);
-        api.setMessageReaction("❌", messageID, () => {}, true);
+      const errorText = toQuizFont(
+        `❌ Database error: ${e.message}`
+      );
+
+      if (api?.sendMessage) {
+        await api.sendMessage(
+          errorText,
+          threadID,
+          messageID
+        );
+
+        api.setMessageReaction(
+          "❌",
+          messageID,
+          () => {},
+          true
+        );
       } else {
-        await message.reply(toQuizFont(`Database error: ${e.message}`));
+        await message.reply(errorText);
       }
+
       return;
     }
 
     if (!activeVIP) {
-      if (api && api.sendMessage) {
-        await api.sendMessage(toQuizFont("❌ This command is only for VIP users! Type '/vip buy' to get VIP."), threadID, messageID);
-        api.setMessageReaction("❌", messageID, () => {}, true);
+      const vipMessage = toQuizFont(
+        "❌ This command is only for VIP users! Type '/vip buy' to get VIP."
+      );
+
+      if (api?.sendMessage) {
+        await api.sendMessage(
+          vipMessage,
+          threadID,
+          messageID
+        );
+
+        api.setMessageReaction(
+          "🔒",
+          messageID,
+          () => {},
+          true
+        );
       } else {
-        await message.reply(toQuizFont("❌ This command is only for VIP users! Type '/vip buy' to get VIP."));
+        await message.reply(vipMessage);
       }
+
       return;
     }
 
-    /* 1. Validate input */
-    const userName = args.join(' ').trim().replace(/^@/, '');
+    // USERNAME VALIDATION
+    const userName = args
+      .join(" ")
+      .trim()
+      .replace(/^@/, "")
+      .replace(/\s+/g, "");
+
     if (!userName) {
-      return message.reply(toQuizFont('⚠️ Usage: tikstalk <username>'));
+      return message.reply(
+        toQuizFont("⚠️ Usage: tikstalk <username>")
+      );
     }
 
-    /* 2. Fetch data */
+    let waiting;
+
     try {
-      const waiting = await message.reply(toQuizFont('💫 Gathering data, please wait…'));
+      // WAITING MESSAGE
+      waiting = await message.reply(
+        toQuizFont(
+          "💫 Gathering TikTok profile data, please wait..."
+        )
+      );
 
-      const url = `https://azadx69x.is-a.dev/api/ttinfo?user=${encodeURIComponent(userName)}`;
-      const res = await axios.get(url, { timeout: 15000 });
-      
-      message.unsend(waiting.messageID); // delete the waiting message
+      // API REQUEST
+      const API_URL =
+        `https://core.apis-noob-x69.rf.gd/api/tiktok?username=${encodeURIComponent(userName)}`;
 
-      const resData = res.data;
-      if (!resData || !resData.success || !resData.data) {
-        return message.reply(toQuizFont('❌ User not found or API error.'));
+      const res = await axios.get(API_URL, {
+        timeout: 20000,
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Mozilla/5.0"
+        }
+      });
+
+      // REMOVE WAITING MESSAGE
+      if (waiting?.messageID) {
+        try {
+          await message.unsend(waiting.messageID);
+        } catch (_) {}
       }
 
-      /* 3. Destructure the returned data */
-      const user = resData.data;
+      const resData = res.data;
+
+      // API RESPONSE VALIDATION
+      if (
+        !resData ||
+        !resData.status ||
+        !resData.profile
+      ) {
+        return message.reply(
+          toQuizFont(
+            "❌ TikTok user not found or API returned invalid data."
+          )
+        );
+      }
+
+      const user = resData.profile;
       const stats = user.stats || {};
-      const avatar = user.avatar || {};
+      const social = user.social || {};
 
-      const formatNum = (num) => {
-        if (typeof num !== 'number') return '0';
-        return num.toLocaleString('en-US');
-      };
+      // CLEAN BIO
+      const cleanBio =
+        user.bio && user.bio !== "-"
+          ? String(user.bio)
+              .replace(/\\n/g, "\n")
+              .trim()
+          : "N/A";
 
-      const cleanBio = user.signature 
-        ? user.signature.replace(/\\n/g, '\n').replace(/\[.*?\]/g, '').trim() 
-        : 'N/A';
+      // PROFILE URL
+      const profileUrl =
+        user.username && user.username !== "-"
+          ? `https://www.tiktok.com/@${user.username}`
+          : "N/A";
 
-      /* 4. Build the reply – all fields in English matching style */
+      // REPLY TEXT
       const replyText = `
 ━━━━━━━━━━━━━ TIKTOK USER INFO ━━━━━━━━━
-❍ Name: ${user.nickname || 'N/A'}
-❍ Username: @${user.unique_id || 'N/A'}
-❍ UID: ${user.id || 'N/A'}
-❍ Verified: ${user.verified ? 'Yes' : 'No'}
-❍ Private Account: ${user.private_account ? 'Yes' : 'No'}
-❍ Profile URL: ${user.profile_url || `https://www.tiktok.com/@${user.unique_id}`}
+
+❍ Name: ${user.nickname || "N/A"}
+
+❍ Username: @${user.username || "N/A"}
+
+❍ UID: ${user.userId || "N/A"}
+
+❍ Verified: ${yesNo(user.verified)}
+
+❍ Private Account: ${yesNo(user.privateAccount)}
+
+❍ Account Type: ${user.creatorInfo || "N/A"}
+
+❍ Language: ${user.language || "N/A"}
+
+❍ Region: ${user.region || "N/A"}
+
+❍ Created At: ${user.createdAt || "N/A"}
+
+❍ Profile URL:
+${profileUrl}
 
 ━━━━━━━━━━━━━ STATS INFO ━━━━━━━━━
+
 ❍ Followers: ${formatNum(stats.followers)}
+
 ❍ Following: ${formatNum(stats.following)}
+
 ❍ Hearts: ${formatNum(stats.hearts)}
+
 ❍ Videos: ${formatNum(stats.videos)}
-❍ Diggs: ${formatNum(stats.diggs)}
+
+❍ Friends: ${formatNum(stats.friends)}
 
 ━━━━━━━━━━━━━ SOCIAL INFO ━━━━━━━━━
-❍ Signature: ${cleanBio}
 
+❍ Instagram: ${social.instagram || "N/A"}
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✨ ALL DATA AUTO‑UPDATED FROM TIKTOK SERVER ✨
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+❍ Twitter: ${social.twitter || "N/A"}
+
+❍ YouTube: ${social.youtubeChannelId || "N/A"}
+
+━━━━━━━━━━━━━ BIO INFO ━━━━━━━━━
+
+${cleanBio}
+
+━━━━━━━━━
 
 Powered by
+
 ━━━━━━━━━━━━ 𝐁ᴏᴋᴋ𝐨𝐫 x69 ━━━━━━━━━
 `;
 
-      const avatarUrl = avatar.larger || avatar.medium || avatar.thumb;
+      // LOAD AVATAR
       let attachmentStream = null;
-      if (avatarUrl && global.utils?.getStreamFromURL) {
+
+      const avatarUrl =
+        user.avatar && user.avatar !== "-"
+          ? user.avatar
+          : null;
+
+      if (
+        avatarUrl &&
+        global.utils?.getStreamFromURL
+      ) {
         try {
-          attachmentStream = await global.utils.getStreamFromURL(avatarUrl);
+          attachmentStream =
+            await global.utils.getStreamFromURL(
+              avatarUrl
+            );
         } catch (err) {
-          console.error("Avatar stream loading failed:", err.message);
+          console.error(
+            "Avatar stream loading failed:",
+            err.message
+          );
         }
       }
 
+      // SEND RESULT
       return message.reply({
         body: toQuizFont(replyText),
-        ...(attachmentStream && { attachment: attachmentStream })
+        ...(attachmentStream
+          ? { attachment: attachmentStream }
+          : {})
       });
 
     } catch (err) {
-      console.error(err);
-      return message.reply(toQuizFont('❌ Error while retrieving data, try again later.'));
+      console.error(
+        "[TIKSTALK ERROR]",
+        err.response?.data || err.message
+      );
+
+      // REMOVE WAITING MESSAGE ON ERROR
+      if (waiting?.messageID) {
+        try {
+          await message.unsend(waiting.messageID);
+        } catch (_) {}
+      }
+
+      let errorMessage =
+        "❌ Error while retrieving TikTok data, try again later.";
+
+      if (err.code === "ECONNABORTED") {
+        errorMessage =
+          "❌ Request timed out. Please try again.";
+      } else if (err.response?.status === 404) {
+        errorMessage =
+          "❌ TikTok user not found.";
+      }
+
+      return message.reply(
+        toQuizFont(errorMessage)
+      );
     }
   }
 };
