@@ -1,406 +1,234 @@
 "use strict";
 
 const axios = require("axios");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const { randomUUID } = require("crypto");
 
-const SEARCH_API = "https://api.nazrul.run.place/nazrul/ytSearch";
-const PRIMARY_DOWNLOAD_API = "https://core.apis-noob-x69.rf.gd/api/video";
-const FALLBACK_DOWNLOAD_API = "https://api.nazrul.run.place/nazrul/ytDLV2";
-const API_KEY = "bokkor_x69";
+const API = "https://core.apis-noob-x69.rf.gd/api/tord";
+const AUTHOR = "♡︎ Bokkor x69 ♡︎";
+const ADMIN = "61558455297317";
+
+const bold = s => {
+  const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const b = "𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗";
+  return String(s).split("").map(x => {
+    const i = a.indexOf(x);
+    return i >= 0 ? b[i] : x;
+  }).join("");
+};
+
+const get = async (url, params = {}) =>
+  (await axios.get(url, {
+    params,
+    timeout: 15000
+  })).data;
 
 module.exports = {
   config: {
-    name: "yt",
-    version: "3.6",
+    name: "tord",
+    aliases: ["truth", "dare"],
+    version: "2.1",
     author: "Bokkor x69",
+    countDown: 2,
     role: 0,
-
-    shortDescription: {
-      en: "YouTube audio and video downloader"
-    },
-
-    longDescription: {
-      en: "Search YouTube and download audio or video"
-    },
-
-    category: "media",
-
-    guide: {
-      en: "{pn} -a <song name>\n{pn} -v <video name>"
-    }
+    description: "Truth or Dare",
+    category: "game"
   },
 
-  onStart: async function ({ api, event, message, args }) {
-    const startTime = Date.now();
-
-    const mode = args[0]?.toLowerCase();
-    const query = args.slice(1).join(" ").trim();
-
-    if (!mode || !query) {
-      return message.reply(
-        "𝐘𝐓 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐞𝐫\n\n" +
-        "𝐲𝐭 -𝐚 <𝐬𝐨𝐧𝐠 𝐧𝐚𝐦𝐞>\n" +
-        "𝐲𝐭 -𝐯 <𝐯𝐢𝐝𝐞𝐨 𝐧𝐚𝐦𝐞>"
-      );
-    }
-
-    if (!["-a", "-v"].includes(mode)) {
-      return message.reply(
-        "𝐈𝐧𝐯𝐚𝐥𝐢𝐝 𝐌𝐨𝐝𝐞\n\n" +
-        "𝐲𝐭 -𝐚 <𝐬𝐨𝐧𝐠 𝐧𝐚𝐦𝐞>\n" +
-        "𝐲𝐭 -𝐯 <𝐯𝐢𝐝𝐞𝐨 𝐧𝐚𝐦𝐞>"
-      );
-    }
-
-    const isAudio = mode === "-a";
-    const format = isAudio ? "mp3" : "";
-
-    let file;
-    let usedApi = "Unknown";
+  onStart: async function ({ message, args, event }) {
+    const senderID = event.senderID;
+    const cmd = (args[0] || "").toLowerCase();
 
     try {
-      console.log("\n==============================");
-      console.log("[YT] New Request");
-      console.log("[YT] Query:", query);
-      console.log("[YT] Mode:", isAudio ? "AUDIO MP3" : "VIDEO MP4");
-      console.log("==============================");
 
-      api.setMessageReaction(
-        "⏳",
-        event.messageID,
-        () => {},
-        true
-      );
+      // ADD
+      if (cmd === "add") {
+        const type = (args[1] || "").toLowerCase();
+        const question = args.slice(2).join(" ").trim();
 
-      let videoUrl;
-
-      // Direct YouTube URL
-      if (/^https?:\/\/.+/i.test(query)) {
-        videoUrl = query;
-
-        console.log("[YT] Direct URL detected");
-        console.log("[YT] Video URL:", videoUrl);
-      }
-
-      // Search YouTube
-      else {
-        console.log("[YT] Searching via SEARCH API...");
-        console.log("[YT] Search API:", SEARCH_API);
-
-        const searchStart = Date.now();
-
-        const searchResponse = await axios.get(
-          SEARCH_API,
-          {
-            params: {
-              query,
-              limit: 5
-            },
-
-            headers: {
-              "x-api-key": API_KEY
-            },
-
-            timeout: 30000
-          }
-        );
-
-        const results = searchResponse.data?.results;
-
-        console.log(
-          `[YT] Search API completed in ${(
-            (Date.now() - searchStart) / 1000
-          ).toFixed(2)}s`
-        );
-
-        console.log(
-          "[YT] Search results:",
-          Array.isArray(results) ? results.length : 0
-        );
-
-        if (!Array.isArray(results) || !results.length) {
-          throw new Error("𝐍𝐨 𝐑𝐞𝐬𝐮𝐥𝐭 𝐅𝐨𝐮𝐧𝐝");
-        }
-
-        const video =
-          results[Math.floor(Math.random() * results.length)];
-
-        if (!video?.url) {
-          throw new Error("𝐕𝐢𝐝𝐞𝐨 𝐔𝐑𝐋 𝐍𝐨𝐭 𝐅𝐨𝐮𝐧𝐝");
-        }
-
-        videoUrl = video.url;
-
-        console.log("[YT] Selected Video:", video.title || "Unknown");
-        console.log("[YT] Video URL:", videoUrl);
-      }
-
-      let downloadUrl = null;
-      let lastError;
-
-      // PRIMARY API
-      console.log("\n[YT] Trying PRIMARY API...");
-      console.log("[YT] Primary:", PRIMARY_DOWNLOAD_API);
-
-      try {
-        const primaryStart = Date.now();
-
-        const primaryRes = await axios.get(
-          PRIMARY_DOWNLOAD_API,
-          {
-            params: {
-              url: videoUrl
-            },
-
-            headers: {
-              "User-Agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-
-              "Accept":
-                "application/json, text/plain, */*",
-
-              "Accept-Language":
-                "en-US,en;q=0.9",
-
-              "Referer":
-                "https://core.apis-noob-x69.rf.gd/"
-            },
-
-            timeout: 30000
-          }
-        );
-
-        downloadUrl = primaryRes.data?.url;
-
-        if (downloadUrl) {
-          usedApi = "PRIMARY API";
-
-          console.log("✅ [YT] PRIMARY API USED");
-          console.log(
-            `[YT] Primary response time: ${(
-              (Date.now() - primaryStart) / 1000
-            ).toFixed(2)}s`
+        if (!["t", "d"].includes(type) || !question)
+          return message.reply(
+            bold("❌ Usage: tord add t/d <question>")
           );
-          console.log("[YT] Download URL received");
-        } else {
-          console.log(
-            "⚠️ [YT] PRIMARY API responded but no download URL found"
+
+        const d = await get(`${API}/add/${type}`, {
+          [type]: question,
+          senderID
+        });
+
+        return message.reply(
+          bold(d.status ? `✅ ${d.message}` : `❌ ${d.message}`)
+        );
+      }
+
+      // REMOVE
+      if (["rmv", "remove", "delete"].includes(cmd)) {
+        if (String(senderID) !== ADMIN)
+          return message.reply(bold("❌ Admin only."));
+
+        const type = (args[1] || "").toLowerCase();
+        const question = args.slice(2).join(" ").trim();
+
+        if (!["t", "d"].includes(type) || !question)
+          return message.reply(
+            bold("❌ Usage: tord rmv t/d <question>")
           );
-        }
 
-      } catch (primaryErr) {
-        lastError = primaryErr;
+        const d = await get(`${API}/rmv/${type}`, {
+          [type]: question,
+          senderID
+        });
 
-        console.log("❌ [YT] PRIMARY API FAILED");
-        console.error(
-          "[YT] Primary Error:",
-          primaryErr.response?.data || primaryErr.message
+        return message.reply(
+          bold(d.status ? `✅ ${d.message}` : `❌ ${d.message}`)
         );
       }
 
-      // FALLBACK API
-      if (!downloadUrl) {
-        console.log("\n[YT] Switching to FALLBACK API...");
-        console.log("[YT] Fallback:", FALLBACK_DOWNLOAD_API);
+      // COUNT
+      if (cmd === "count") {
+        const type = (args[1] || "").toLowerCase();
 
-        const MAX_RETRIES = 3;
+        if (!["t", "d"].includes(type))
+          return message.reply(
+            bold("❌ Usage: tord count t/d")
+          );
 
-        for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-          try {
-            console.log(
-              `[YT] FALLBACK Attempt ${attempt}/${MAX_RETRIES}`
-            );
+        const d = await get(`${API}/count/${type}`);
 
-            const fallbackStart = Date.now();
-
-            const fallbackRes = await axios.get(
-              FALLBACK_DOWNLOAD_API,
-              {
-                params: {
-                  url: videoUrl,
-                  format
-                },
-
-                headers: {
-                  "x-api-key": API_KEY
-                },
-
-                timeout: 30000
-              }
-            );
-
-            downloadUrl =
-              fallbackRes.data?.data?.downloadUrl;
-
-            if (downloadUrl) {
-              usedApi = `FALLBACK API (Attempt ${attempt})`;
-
-              console.log("✅ [YT] FALLBACK API USED");
-              console.log(
-                `[YT] Fallback response time: ${(
-                  (Date.now() - fallbackStart) / 1000
-                ).toFixed(2)}s`
-              );
-              console.log("[YT] Download URL received");
-
-              break;
-            }
-
-            console.log(
-              "⚠️ [YT] Fallback API returned no download URL"
-            );
-
-          } catch (retryError) {
-            lastError = retryError;
-
-            console.log(
-              `❌ [YT] FALLBACK FAILED (${attempt}/${MAX_RETRIES})`
-            );
-
-            console.error(
-              "[YT] Fallback Error:",
-              retryError.response?.data ||
-              retryError.message
-            );
-
-            if (attempt === MAX_RETRIES) {
-              throw lastError;
-            }
-
-            console.log(
-              `[YT] Retrying after ${attempt * 500}ms...`
-            );
-
-            await new Promise(
-              resolve =>
-                setTimeout(resolve, attempt * 500)
-            );
-          }
-        }
-      }
-
-      if (!downloadUrl) {
-        throw new Error(
-          "𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐔𝐑𝐋 𝐍𝐨𝐭 𝐅𝐨𝐮𝐧𝐝"
+        return message.reply(
+          bold(
+            `📊 ${d.typeName} Questions: ${d.count}\n\n` +
+            `${AUTHOR}`
+          )
         );
       }
 
-      console.log("\n==============================");
-      console.log(`🚀 [YT] API USED: ${usedApi}`);
-      console.log("==============================\n");
+      // LIST
+      if (cmd === "list") {
+        const type = (args[1] || "").toLowerCase();
+        const page = args[2] || 1;
 
-      const ext = isAudio ? "mp3" : "mp4";
+        if (!["t", "d"].includes(type))
+          return message.reply(
+            bold("❌ Usage: tord list t/d [page]")
+          );
 
-      file = path.join(
-        os.tmpdir(),
-        `yt-${randomUUID()}.${ext}`
-      );
+        const d = await get(`${API}/list/${type}`, {
+          page,
+          limit: 20
+        });
 
-      // Download actual file
-      console.log("[YT] Downloading media file...");
-      console.log("[YT] Output:", file);
+        if (!d.status)
+          return message.reply(bold(`❌ ${d.message}`));
 
-      const downloadStart = Date.now();
+        const questions = d.questions
+          .map((q, i) => `${i + 1}. ${q.question}`)
+          .join("\n");
 
-      const fileResponse = await axios.get(
-        downloadUrl,
-        {
-          responseType: "arraybuffer",
-          timeout: 180000,
-          maxContentLength: Infinity,
-          maxBodyLength: Infinity,
-
-          headers: {
-            "User-Agent": "Mozilla/5.0"
-          }
-        }
-      );
-
-      fs.writeFileSync(file, fileResponse.data);
-
-      const fileSize = fs.existsSync(file)
-        ? fs.statSync(file).size
-        : 0;
-
-      console.log(
-        `[YT] Download completed in ${(
-          (Date.now() - downloadStart) / 1000
-        ).toFixed(2)}s`
-      );
-
-      console.log(
-        `[YT] File size: ${(fileSize / 1024 / 1024).toFixed(2)} MB`
-      );
-
-      if (!fs.existsSync(file) || fileSize < 1000) {
-        throw new Error("𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐅𝐚𝐢𝐥𝐞𝐝");
+        return message.reply(
+          bold(
+            `📋 ${d.typeName} Questions\n\n` +
+            `${questions || "No questions found."}\n\n` +
+            `Page: ${d.pagination.page}/${d.pagination.totalPages}`
+          )
+        );
       }
 
-      api.setMessageReaction(
-        "✅",
-        event.messageID,
-        () => {},
-        true
-      );
+      // SEARCH
+      if (cmd === "search") {
+        const type = (args[1] || "").toLowerCase();
+        const q = args.slice(2).join(" ").trim();
 
-      const processTime = (
-        (Date.now() - startTime) / 1000
-      ).toFixed(2);
+        if (!["t", "d"].includes(type) || !q)
+          return message.reply(
+            bold("❌ Usage: tord search t/d <text>")
+          );
 
-      console.log("\n================================");
-      console.log("🎉 [YT] REQUEST COMPLETED");
-      console.log(`[YT] API Used: ${usedApi}`);
-      console.log(`[YT] Total Time: ${processTime}s`);
-      console.log("================================\n");
+        const d = await get(`${API}/search/${type}`, { q });
 
-      const typeText = isAudio
-        ? "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐒𝐨𝐧𝐠 𝐁𝐚𝐛𝐲 >𝟑 🎀"
-        : "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀";
+        if (!d.status)
+          return message.reply(bold(`❌ ${d.message}`));
 
-      await message.reply({
-        body:
-          `${typeText}\n\n` +
-          `⚡ 𝐏𝐫𝐨𝐜𝐞𝐬𝐬 𝐓𝐢𝐦𝐞: ${processTime}s`,
-        attachment: fs.createReadStream(file)
-      });
+        const questions = d.questions
+          .map((x, i) => `${i + 1}. ${x.question}`)
+          .join("\n");
 
-    } catch (error) {
-      console.error("\n❌ [YT ERROR]");
-      console.error(
-        error.response?.data || error.message
-      );
-
-      try {
-        api.setMessageReaction(
-          "❌",
-          event.messageID,
-          () => {},
-          true
+        return message.reply(
+          bold(
+            `🔎 ${d.type === "t" ? "Truth" : "Dare"} Search\n\n` +
+            `${questions || "No result found."}`
+          )
         );
-      } catch (_) {}
+      }
+
+      // STATS
+      if (cmd === "stats") {
+        const d = await get(`${API}/stats`);
+
+        return message.reply(
+          bold(
+            `📊 TORD Stats\n\n` +
+            `Truth: ${d.stats.truth}\n` +
+            `Dare: ${d.stats.dare}\n` +
+            `Total: ${d.stats.total}\n\n` +
+            `${AUTHOR}`
+          )
+        );
+      }
+
+      // HELP
+      if (["help", "menu"].includes(cmd)) {
+        return message.reply(
+          bold(
+            `🎯 Truth Or Dare\n\n` +
+            `tord t → Truth Question\n` +
+            `tord d → Dare Question\n\n` +
+            `tord add t/d <question>\n` +
+            `tord rmv t/d <question>\n` +
+            `tord count t/d\n` +
+            `tord list t/d [page]\n` +
+            `tord search t/d <text>\n` +
+            `tord stats`
+          )
+        );
+      }
+
+      // TRUTH / DARE
+      if (!["t", "d"].includes(cmd))
+        return message.reply(
+          bold(
+            `🎯 Truth Or Dare\n\n` +
+            `𝐭 → Truth Question\n` +
+            `𝐝 → Dare Question\n\n` +
+            `Example: tord t\n` +
+            `Example: tord d`
+          )
+        );
+
+      const d = await get(`${API}/${cmd}`);
+
+      if (!d.status)
+        return message.reply(
+          bold(`❌ ${d.message}`)
+        );
+
+      const title =
+        cmd === "t"
+          ? "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐓𝐫𝐮𝐭𝐡 𝐐𝐮𝐞𝐬𝐭𝐢𝐨𝐧 >𝟑 🎀"
+          : "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐃𝐚𝐫𝐞 𝐐𝐮𝐞𝐬𝐭𝐢𝐨𝐧 >𝟑 🎀";
 
       return message.reply(
-        `❌ 𝐅𝐚𝐢𝐥𝐞𝐝\n\n${
-          error.response?.data?.message ||
-          error.response?.data?.error ||
-          error.message
-        }`
+        bold(
+          `${title}\n\n` +
+          `❯ ${d.question}\n\n` +
+          `${AUTHOR}`
+        )
       );
 
-    } finally {
-      if (file) {
-        setTimeout(() => {
-          try {
-            if (fs.existsSync(file)) {
-              fs.rmSync(file, { force: true });
-              console.log("[YT] Temporary file deleted");
-            }
-          } catch (_) {}
-        }, 10000);
-      }
+    } catch (e) {
+      console.error("[TORD]", e.message);
+
+      return message.reply(
+        bold("❌ API error, try again later.")
+      );
     }
   }
 };
