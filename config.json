@@ -61,20 +61,16 @@
       "61558455297317",
       "61570727252463",
       "61592789681449",
-      "61591153192665",
-      "61560604104860"
+      "61591153192665"
     ],
     "notes": "if you enable this feature, only the ids in the whiteListIds list can use the bot",
-    "whiteListExpiry": {
-      "61560604104860": 1788285723839
-    }
+    "whiteListExpiry": {}
   },
   "whiteListModeThread": {
     "enable": true,
     "whiteListThreadIds": [
       "883526621143138",
-      "1388407379317895",
-      "827684216859328"
+      "1388407379317895"
     ],
     "notes": "if you enable this feature, only the thread in the whiteListThreadIds list can use the bot",
     "how_it_work": "if you enable both whiteListMode and whiteListModeThread, the system will check if the user is in whiteListIds, then check if the thread is in whiteListThreadIds, if one of the conditions is true, the user can use the bot"

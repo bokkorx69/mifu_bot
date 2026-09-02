@@ -1,234 +1,109 @@
-"use strict";
+const axios = require('axios');
 
-const axios = require("axios");
-
-const API = "https://core.apis-noob-x69.rf.gd/api/tord";
-const AUTHOR = "♡︎ Bokkor x69 ♡︎";
-const ADMIN = "61558455297317";
-
-const bold = s => {
-  const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  const b = "𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗";
-  return String(s).split("").map(x => {
-    const i = a.indexOf(x);
-    return i >= 0 ? b[i] : x;
-  }).join("");
-};
-
-const get = async (url, params = {}) =>
-  (await axios.get(url, {
-    params,
-    timeout: 15000
-  })).data;
+// API URLs
+const tOrDApiUrl = "https://truth-dare-bokkor.onrender.com";  // Updated API URL
+const adminUID = '61558455297317';
 
 module.exports = {
   config: {
     name: "tord",
-    aliases: ["truth", "dare"],
-    version: "2.1",
-    author: "Bokkor x69",
-    countDown: 2,
+    version: "1.2.3",
+    author: "ʙᴏᴋᴋᴏʀ",
     role: 0,
-    description: "Truth or Dare",
-    category: "game"
+    description: "{pn} - Truth or Dare game",
+    category: "games",
+    countDown: 5,
+    guide: {
+      en: "{pn} t | d | add <new question> | rmv <question> | count <t|d> | list <t|d>"
+    }
   },
 
-  onStart: async function ({ message, args, event }) {
-    const senderID = event.senderID;
-    const cmd = (args[0] || "").toLowerCase();
-
+  onStart: async function ({ message, event, args, api }) {
     try {
+      const command = args[0];
+      const userID = event.senderID;
 
-      // ADD
-      if (cmd === "add") {
-        const type = (args[1] || "").toLowerCase();
-        const question = args.slice(2).join(" ").trim();
+      // ✅ Add new question (anyone can add)
+      if (command === 'add') {
+        if (!args[1]) {
+          return api.sendMessage("⚠ ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ɴᴇᴡ ᴛʀᴜᴛʜ ᴏʀ ᴅᴀʀᴇ ǫᴜᴇsᴛɪᴏɴ!", event.threadID, event.messageID);
+        }
 
-        if (!["t", "d"].includes(type) || !question)
-          return message.reply(
-            bold("❌ Usage: tord add t/d <question>")
-          );
+        const newDare = args.slice(2).join(' ');
 
-        const d = await get(`${API}/add/${type}`, {
-          [type]: question,
-          senderID
-        });
-
-        return message.reply(
-          bold(d.status ? `✅ ${d.message}` : `❌ ${d.message}`)
-        );
+        if (args[1] === "t") {
+          await axios.get(`${tOrDApiUrl}/add/t?t=${encodeURIComponent(newDare)}`);
+          return api.sendMessage(`✅ | ɴᴇᴡ ǫᴜᴇsᴛɪᴏɴ ᴀᴅᴅᴇᴅ "Truth" : ${newDare}`, event.threadID, event.messageID);
+        } else if (args[1] === "d") {
+          await axios.get(`${tOrDApiUrl}/add/d?d=${encodeURIComponent(newDare)}`);
+          return api.sendMessage(`✅ | ɴᴇᴡ ǫᴜᴇsᴛɪᴏɴ ᴀᴅᴅᴇᴅ "Dare" : ${newDare}`, event.threadID, event.messageID);
+        }
       }
 
-      // REMOVE
-      if (["rmv", "remove", "delete"].includes(cmd)) {
-        if (String(senderID) !== ADMIN)
-          return message.reply(bold("❌ Admin only."));
+      // ✅ "tord rmv" - Remove a question
+      if (command === 'rmv') {
+        if (!args[1]) {
+          return api.sendMessage("⚠ ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ǫᴜᴇsᴛɪᴏɴ ᴛᴏ ʀᴇᴍᴏᴠᴇ!", event.threadID, event.messageID);
+        }
+        const questionToRemove = args.slice(2).join(' ');
 
-        const type = (args[1] || "").toLowerCase();
-        const question = args.slice(2).join(" ").trim();
-
-        if (!["t", "d"].includes(type) || !question)
-          return message.reply(
-            bold("❌ Usage: tord rmv t/d <question>")
-          );
-
-        const d = await get(`${API}/rmv/${type}`, {
-          [type]: question,
-          senderID
-        });
-
-        return message.reply(
-          bold(d.status ? `✅ ${d.message}` : `❌ ${d.message}`)
-        );
+        if (args[1] === "t") {
+          await axios.get(`${tOrDApiUrl}/rmv/t?t=${encodeURIComponent(questionToRemove)}`);
+          return api.sendMessage(`✅ | ǫᴜᴇsᴛɪᴏɴ ʀᴇᴍᴏᴠᴇᴅ "Truth" : ${questionToRemove}`, event.threadID, event.messageID);
+        } else if (args[1] === "d") {
+          await axios.get(`${tOrDApiUrl}/rmv/d?d=${encodeURIComponent(questionToRemove)}`);
+          return api.sendMessage(`✅ | ǫᴜᴇsᴛɪᴏɴ ʀᴇᴍᴏᴠᴇᴅ "Dare" : ${questionToRemove}`, event.threadID, event.messageID);
+        }
       }
 
-      // COUNT
-      if (cmd === "count") {
-        const type = (args[1] || "").toLowerCase();
-
-        if (!["t", "d"].includes(type))
-          return message.reply(
-            bold("❌ Usage: tord count t/d")
-          );
-
-        const d = await get(`${API}/count/${type}`);
-
-        return message.reply(
-          bold(
-            `📊 ${d.typeName} Questions: ${d.count}\n\n` +
-            `${AUTHOR}`
-          )
-        );
+      // ✅ "tord count" - Get count of questions
+      if (command === 'count') {
+        if (args[1] !== 't' && args[1] !== 'd') {
+          return api.sendMessage("⚠ ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ᴠᴀʟɪᴅ ᴛʏᴘᴇ (ᴛ|ᴅ)", event.threadID, event.messageID);
+        }
+        const response = await axios.get(`${tOrDApiUrl}/count/${args[1]}`);
+        const count = response.data.count;
+        const message = `${args[1] === 't' ? 'Truth' : 'Dare'} questions count: ${count}`;
+        return api.sendMessage(message, event.threadID, event.messageID);
       }
 
-      // LIST
-      if (cmd === "list") {
-        const type = (args[1] || "").toLowerCase();
-        const page = args[2] || 1;
-
-        if (!["t", "d"].includes(type))
-          return message.reply(
-            bold("❌ Usage: tord list t/d [page]")
-          );
-
-        const d = await get(`${API}/list/${type}`, {
-          page,
-          limit: 20
-        });
-
-        if (!d.status)
-          return message.reply(bold(`❌ ${d.message}`));
-
-        const questions = d.questions
-          .map((q, i) => `${i + 1}. ${q.question}`)
-          .join("\n");
-
-        return message.reply(
-          bold(
-            `📋 ${d.typeName} Questions\n\n` +
-            `${questions || "No questions found."}\n\n` +
-            `Page: ${d.pagination.page}/${d.pagination.totalPages}`
-          )
-        );
+      // ✅ "tord list" - Get list of questions
+      if (command === 'list') {
+        if (args[1] !== 't' && args[1] !== 'd') {
+          return api.sendMessage("⚠ ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ᴠᴀʟɪᴅ ᴛʏᴘᴇ (ᴛ|ᴅ)", event.threadID, event.messageID);
+        }
+        const response = await axios.get(`${tOrDApiUrl}/count/${args[1]}`);
+        const questions = response.data.questions.join('\n');
+        return api.sendMessage(`${args[1] === 't' ? 'Truth' : 'Dare'} questions list: \n${questions}`, event.threadID, event.messageID);
       }
 
-      // SEARCH
-      if (cmd === "search") {
-        const type = (args[1] || "").toLowerCase();
-        const q = args.slice(2).join(" ").trim();
-
-        if (!["t", "d"].includes(type) || !q)
-          return message.reply(
-            bold("❌ Usage: tord search t/d <text>")
-          );
-
-        const d = await get(`${API}/search/${type}`, { q });
-
-        if (!d.status)
-          return message.reply(bold(`❌ ${d.message}`));
-
-        const questions = d.questions
-          .map((x, i) => `${i + 1}. ${x.question}`)
-          .join("\n");
-
-        return message.reply(
-          bold(
-            `🔎 ${d.type === "t" ? "Truth" : "Dare"} Search\n\n` +
-            `${questions || "No result found."}`
-          )
-        );
+      // ✅ "tord t" - Get a Truth question
+      if (command === 't') {
+        const response = await axios.get(`${tOrDApiUrl}/t`);
+        const question = response.data.question || "❌ |ɴᴏ ǫᴜᴇsᴛɪᴏɴ ғᴏᴜɴᴅ!";
+        return api.sendMessage(`✨🐣 |ᴛʀᴜᴛʜ ǫᴜᴇsᴛɪᴏɴ:\n\n ${question}`, event.threadID, event.messageID);
       }
 
-      // STATS
-      if (cmd === "stats") {
-        const d = await get(`${API}/stats`);
-
-        return message.reply(
-          bold(
-            `📊 TORD Stats\n\n` +
-            `Truth: ${d.stats.truth}\n` +
-            `Dare: ${d.stats.dare}\n` +
-            `Total: ${d.stats.total}\n\n` +
-            `${AUTHOR}`
-          )
-        );
+      // ✅ "tord d" - Get a Dare question
+      if (command === 'd') {
+        const response = await axios.get(`${tOrDApiUrl}/d`);
+        const { question } = response.data || "❌ |ɴᴏ ǫᴜᴇsᴛɪᴏɴ ғᴏᴜɴᴅ!";
+        return api.sendMessage(`😎 |ᴅᴀʀᴇ ᴄʜᴀʟʟᴇɴɢᴇ:\n\n ${question}`, event.threadID, event.messageID);
       }
 
-      // HELP
-      if (["help", "menu"].includes(cmd)) {
-        return message.reply(
-          bold(
-            `🎯 Truth Or Dare\n\n` +
-            `tord t → Truth Question\n` +
-            `tord d → Dare Question\n\n` +
-            `tord add t/d <question>\n` +
-            `tord rmv t/d <question>\n` +
-            `tord count t/d\n` +
-            `tord list t/d [page]\n` +
-            `tord search t/d <text>\n` +
-            `tord stats`
-          )
-        );
+      // ✅ Any Reply Detection
+      if (event.type === "message_reply") {
+        return api.sendMessage("✅ |ᴄᴏɴɢʀᴀᴛᴜʟᴀᴛɪᴏɴs!", event.threadID, event.messageID);
       }
 
-      // TRUTH / DARE
-      if (!["t", "d"].includes(cmd))
-        return message.reply(
-          bold(
-            `🎯 Truth Or Dare\n\n` +
-            `𝐭 → Truth Question\n` +
-            `𝐝 → Dare Question\n\n` +
-            `Example: tord t\n` +
-            `Example: tord d`
-          )
-        );
-
-      const d = await get(`${API}/${cmd}`);
-
-      if (!d.status)
-        return message.reply(
-          bold(`❌ ${d.message}`)
-        );
-
-      const title =
-        cmd === "t"
-          ? "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐓𝐫𝐮𝐭𝐡 𝐐𝐮𝐞𝐬𝐭𝐢𝐨𝐧 >𝟑 🎀"
-          : "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐃𝐚𝐫𝐞 𝐐𝐮𝐞𝐬𝐭𝐢𝐨𝐧 >𝟑 🎀";
-
-      return message.reply(
-        bold(
-          `${title}\n\n` +
-          `❯ ${d.question}\n\n` +
-          `${AUTHOR}`
-        )
+      // ❌ Invalid Command
+      return api.sendMessage(
+        "⚠ |ɪɴᴠᴀʟɪᴅ ᴄᴏᴍᴍᴀɴᴅ! ᴜsᴇ:\n- ᴛᴏʀᴅ ᴛ (ᴛʀᴜᴛʜ ǫᴜᴇsᴛɪᴏɴ)\n- ᴛᴏʀᴅ ᴅ (ᴅᴀʀᴇ ǫᴜᴇsᴛɪᴏɴ)\n- ᴛᴏʀᴅ ᴀᴅᴅ <ɴᴇᴡ ǫᴜᴇsᴛɪᴏɴ> (ᴇᴠᴇʀʏᴏɴᴇ ᴄᴀɴ ᴀᴅᴅ)\n- ᴛᴏʀᴅ ʀᴍᴠ <question>\n- ᴛᴏʀᴅ ᴄᴏᴜɴᴛ ᴛ/ᵈ\n- ᴛᴏʀᴅ ʟɪsᴛ ᴛ/ᵈ", 
+        event.threadID, event.messageID
       );
 
-    } catch (e) {
-      console.error("[TORD]", e.message);
-
-      return message.reply(
-        bold("❌ API error, try again later.")
-      );
+    } catch (error) {
+      await api.sendMessage(`❌ |Error: ${error.message}`, event.threadID, event.messageID);
     }
   }
 };
