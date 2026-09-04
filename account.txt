@@ -1,7 +1,7 @@
 [
 {
     "domain": ".facebook.com",
-    "expirationDate": 1820047734.22678,
+    "expirationDate": 1820084648.889481,
     "hostOnly": false,
     "httpOnly": false,
     "name": "c_user",
@@ -29,7 +29,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1789116540,
+    "expirationDate": 1789153449,
     "hostOnly": false,
     "httpOnly": false,
     "name": "dpr",
@@ -43,7 +43,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1796287734.227234,
+    "expirationDate": 1796324648.889814,
     "hostOnly": false,
     "httpOnly": true,
     "name": "fr",
@@ -52,7 +52,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "1yUa7H6ueIJRpLuPl.AWeJa_RDyut4oYo4gSvO2TqEkAtEKAfh4KXlk4ptjD74Ac-xWnk.BqmoX6..AAA.0.0.BqmoX6.AWerFq0OzcTFG12EEiR0GCaDsiE",
+    "value": "1sfCH4Ne3ZpxHYUS9.AWcWj4-FNr3W04h4QV6LqC6xU3T4pSqtyhoFbe3HwNJtl1NMDMs.BqmxYu..AAA.0.0.BqmxYu.AWcA_PXVNXmJRqtqNb_5N-yzD2M",
     "id": 4
 },
 {
@@ -79,7 +79,7 @@
     "secure": true,
     "session": true,
     "storeId": "0",
-    "value": "C%7B%22lm3%22%3A%22g.8573825599294888%22%2C%22t3%22%3A%5B%5D%2C%22utc3%22%3A1788511749866%2C%22v%22%3A1%7D",
+    "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1788548650769%2C%22v%22%3A1%7D",
     "id": 6
 },
 {
@@ -112,7 +112,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1823071731.803147,
+    "expirationDate": 1823108645.10939,
     "hostOnly": false,
     "httpOnly": true,
     "name": "sb",
@@ -126,7 +126,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1789116540,
+    "expirationDate": 1789153449,
     "hostOnly": false,
     "httpOnly": false,
     "name": "wd",
@@ -140,7 +140,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1820047734.227439,
+    "expirationDate": 1820084648.890134,
     "hostOnly": false,
     "httpOnly": true,
     "name": "xs",
@@ -149,7 +149,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "46%3ArRi-Sf36Qd9LwQ%3A2%3A1788511735%3A-1%3A-1%3A%3AAczg-TymVounUGpN-Rp7291xk4BkcKYV-RH2UBD_KA",
+    "value": "14%3AoLq7JjKrQbxiRg%3A2%3A1788548650%3A-1%3A-1%3A%3AAcww4uS9-uxP4CDDC6Jl9HiM3yPiOUK7JbjqylXelQ",
     "id": 11
 }
 ]
