@@ -39,6 +39,9 @@
       "specificUids": []
     }
   },
+  "leave": {
+    "enable": true
+  },
   "adminOnly": {
     "enable": false,
     "ignoreCommand": []
@@ -61,10 +64,16 @@
       "61558455297317",
       "61570727252463",
       "61592789681449",
-      "61591153192665"
+      "61591153192665",
+      "61594128622530",
+      "100086271661608",
+      "61592508066529"
     ],
     "notes": "if you enable this feature, only the ids in the whiteListIds list can use the bot",
-    "whiteListExpiry": {}
+    "whiteListExpiry": {
+      "61594128622530": 1788713884676,
+      "100086271661608": 1788718599576
+    }
   },
   "whiteListModeThread": {
     "enable": true,

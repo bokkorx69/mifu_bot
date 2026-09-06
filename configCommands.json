@@ -40,6 +40,9 @@
       "autoUnsend": true,
       "sendNoti": true,
       "timeToUnsend": 10
+    },
+    "leave": {
+      "enable": true
     }
   },
   "commandUnload": [],
