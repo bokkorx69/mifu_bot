@@ -1,7 +1,7 @@
 const axios = require('axios');
 
 // API URLs
-const tOrDApiUrl = "https://truth-dare-bokkor.onrender.com";  // Updated API URL
+const tOrDApiUrl = "https://truth-dare-8bql.onrender.com";  // Updated API URL
 const adminUID = '61558455297317';
 
 module.exports = {
