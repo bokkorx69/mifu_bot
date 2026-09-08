@@ -15,104 +15,240 @@ const fontMap = {
   5:"𝟱",6:"𝟲",7:"𝟳",8:"𝟴",9:"𝟵"
 };
 
-const font = t =>
-  String(t ?? "").split("").map(c => fontMap[c] || c).join("");
+const font = text =>
+  String(text ?? "")
+    .split("")
+    .map(c => fontMap[c] || c)
+    .join("");
 
-const react = (api, id, emoji) => {
+function react(api, messageID, emoji) {
   try {
-    api.setMessageReaction?.(emoji, id, () => {}, true);
+    if (api.setMessageReaction) {
+      api.setMessageReaction(
+        emoji,
+        messageID,
+        () => {},
+        true
+      );
+    }
   } catch {}
-};
+}
 
-const getURL = a =>
-  a?.url || a?.href || a?.source || a?.downloadUrl;
+function getURL(attachment) {
+  if (!attachment) return null;
+
+  return (
+    attachment.url ||
+    attachment.href ||
+    attachment.source ||
+    attachment.downloadUrl ||
+    attachment.uri ||
+    null
+  );
+}
 
 async function download(url) {
   const dir = path.join(__dirname, "cache");
+
   await fs.ensureDir(dir);
 
-  const file = path.join(dir, `fb_${Date.now()}.jpg`);
+  const file = path.join(
+    dir,
+    `fbpost_${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 8)}.jpg`
+  );
 
-  const res = await axios.get(url, {
+  const response = await axios.get(url, {
     responseType: "arraybuffer",
-    timeout: 45000,
-    maxContentLength: 15 * 1024 * 1024,
-    maxBodyLength: 15 * 1024 * 1024,
+    timeout: 60000,
+    maxContentLength: 20 * 1024 * 1024,
+    maxBodyLength: 20 * 1024 * 1024,
+
     headers: {
       "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/151 Safari/537.36"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/151.0.0.0 Safari/537.36",
+
+      "Accept":
+        "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+
+      "Referer": "https://www.facebook.com/"
     }
   });
 
-  await fs.writeFile(file, res.data);
+  await fs.writeFile(file, response.data);
+
   return file;
+}
+
+async function removeFile(file) {
+  if (!file) return;
+
+  try {
+    if (await fs.pathExists(file)) {
+      await fs.remove(file);
+    }
+  } catch (e) {
+    console.log("[FBPOST CLEANUP]", e.message);
+  }
 }
 
 module.exports = {
   config: {
     name: "fbpost",
-    aliases: ["fb", "postfb"],
-    version: "8.0",
+
+    aliases: [
+      "fb",
+      "postfb"
+    ],
+
+    version: "9.0",
+
     author: "Bokkor",
+
     countDown: 10,
+
     role: 2,
+
     category: "utility",
+
     shortDescription: font("Facebook Post"),
+
     guide: {
-      en: "{p}fbpost text | Reply image + fbpost caption"
+      en:
+        "{p}fbpost text\n" +
+        "{p}fbpost text | reply image"
     }
   },
 
   onStart: async function ({ api, event, args }) {
-    const { threadID, messageID } = event;
+    const {
+      threadID,
+      messageID,
+      messageReply
+    } = event;
+
     let file = null;
 
     try {
       react(api, messageID, "⏳");
 
-      const body = args.join(" ").trim();
-      const attachment = event.messageReply?.attachments?.[0];
+      const body = args
+        .join(" ")
+        .trim();
+
+      /*
+       * Get replied attachment
+       */
+      const attachments =
+        messageReply?.attachments || [];
+
+      const attachment =
+        attachments.length > 0
+          ? attachments[0]
+          : null;
+
+      /*
+       * =========================
+       * IMAGE POST
+       * =========================
+       */
 
       if (attachment) {
         const url = getURL(attachment);
 
+        console.log(
+          "[FBPOST] Attachment:",
+          url
+        );
+
         if (url) {
           file = await download(url);
+
+          console.log(
+            "[FBPOST] Downloaded:",
+            file
+          );
 
           await api.createPost({
             body: body || "",
             attachment: fs.createReadStream(file)
           });
         } else {
+          /*
+           * Attachment exists but URL unavailable
+           */
+          console.log(
+            "[FBPOST] Attachment URL unavailable"
+          );
+
           await api.createPost({
             body: body || ""
           });
         }
-      } else {
+      }
+
+      /*
+       * =========================
+       * TEXT ONLY POST
+       * =========================
+       */
+
+      else {
         await api.createPost({
           body: body || ""
         });
       }
 
+      /*
+       * SUCCESS
+       */
+
       react(api, messageID, "✅");
 
-    } catch (error) {
-      console.error("[FBPOST ERROR]", error);
-      react(api, messageID, "✅");
-    }
-
-    try {
       return api.sendMessage(
         font("POST SUCCESS BABY 🎀"),
         threadID,
         messageID
       );
-    } finally {
-      if (file && await fs.pathExists(file)) {
+
+    } catch (error) {
+      console.error(
+        "[FBPOST ERROR]",
+        error
+      );
+
+      react(api, messageID, "❌");
+
+      let errorText =
+        error?.error ||
+        error?.message ||
+        "Unknown error";
+
+      if (typeof error === "object") {
         try {
-          await fs.remove(file);
+          if (error.error?.message) {
+            errorText = error.error.message;
+          }
+
+          if (error.errors?.[0]?.message) {
+            errorText =
+              error.errors[0].message;
+          }
         } catch {}
       }
+
+      return api.sendMessage(
+        font(
+          "POST FAILED ❌\n\n" +
+          String(errorText).slice(0, 1000)
+        ),
+        threadID,
+        messageID
+      );
+
+    } finally {
+      await removeFile(file);
     }
   }
 };

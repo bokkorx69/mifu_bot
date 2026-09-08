@@ -1,45 +1,65 @@
 const mongoose = require("mongoose");
+
 const { Schema } = mongoose;
 
 const userModel = new Schema({
-	userID: {
-		type: String,
-		unique: true
-	},
-	name: String,
-	gender: Number,
-	vanity: String,
-	exp: {
-		type: Number,
-		default: 0
-	},
-	money: {
-		type: Number,
-		default: 0
-	},
-	banned: {
-		type: Object,
-		default: {}
-	},
-	settings: {
-		type: Object,
-		default: {}
-	},
-	data: {
-		type: Object,
-		default: {}
-	},
-	premium: {
-		type: Boolean,
-		default: false
-	},
-	premiumRequests: {
-		type: Array,
-		default: []
-	}
+
+    userID: {
+        type: String,
+        unique: true
+    },
+
+    name: String,
+
+    // Supports both:
+    // "MALE", "FEMALE", "OTHER"
+    // and
+    // 1, 2, 3
+    gender: {
+        type: Schema.Types.Mixed,
+        default: "OTHER"
+    },
+
+    vanity: String,
+
+    exp: {
+        type: Number,
+        default: 0
+    },
+
+    money: {
+        type: Number,
+        default: 0
+    },
+
+    banned: {
+        type: Object,
+        default: {}
+    },
+
+    settings: {
+        type: Object,
+        default: {}
+    },
+
+    data: {
+        type: Object,
+        default: {}
+    },
+
+    premium: {
+        type: Boolean,
+        default: false
+    },
+
+    premiumRequests: {
+        type: Array,
+        default: []
+    }
+
 }, {
-	timestamps: true,
-	minimize: false
+    timestamps: true,
+    minimize: false
 });
 
 module.exports = mongoose.model("users", userModel);
