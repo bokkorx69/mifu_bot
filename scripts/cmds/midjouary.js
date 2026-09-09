@@ -1,157 +1,482 @@
+"use strict";
+
 const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
 const Jimp = require("jimp");
 
-const apiUrll = "https://api.nazrul.run.place";
-const apiKey = "bokkor_x69";
+const API_BASE = "https://xalman-apis.vercel.app";
+const TEMP_DIR = path.join(__dirname, "cache");
+
+if (!fs.existsSync(TEMP_DIR)) {
+  fs.mkdirSync(TEMP_DIR, { recursive: true });
+}
+
 const TEMP_FILES = new Set();
 
-async function saveImage(url, name) {
-  const outPath = path.join(__dirname, name);
-  const res = await axios.get(url, { responseType: "stream" });
-  const writer = fs.createWriteStream(outPath);
-  await new Promise((resolve, reject) => {
-    res.data.pipe(writer);
-    writer.on("finish", resolve);
-    writer.on("error", reject);
-  });
-  TEMP_FILES.add(outPath);
-  setTimeout(() => { if (fs.existsSync(outPath)) fs.unlinkSync(outPath); TEMP_FILES.delete(outPath); }, 1000 * 60 * 60);
-  return outPath;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * Delete file safely
+ */
+function deleteFile(filePath) {
+  try {
+    if (filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+    TEMP_FILES.delete(filePath);
+  } catch {}
 }
 
-async function cropImage(pathImg, index, id) {
-  if (!fs.existsSync(pathImg)) throw new Error("Source image not found");
-  const img = await Jimp.read(pathImg);
-  const w = img.bitmap.width / 2;
-  const h = img.bitmap.height / 2;
-  const pos = { "1": [0, 0], "2": [w, 0], "3": [0, h], "4": [w, h] };
-  const [sx, sy] = pos[index];
-  const crop = img.clone().crop(sx, sy, w, h);
-  const out = path.join(__dirname, `ok_crop_${id}_${index}_${Date.now()}.png`);
-  await crop.writeAsync(out);
-  TEMP_FILES.add(out);
-  setTimeout(() => { if (fs.existsSync(out)) fs.unlinkSync(out); TEMP_FILES.delete(out); }, 1000 * 60 * 60);
-  return out;
+/**
+ * Auto delete file after delay
+ */
+function autoDelete(filePath, delay = 3000) {
+  if (!filePath) return;
+
+  TEMP_FILES.add(filePath);
+
+  setTimeout(() => {
+    deleteFile(filePath);
+  }, delay);
+
+  // Safety fallback
+  setTimeout(() => {
+    deleteFile(filePath);
+  }, 60 * 60 * 1000);
 }
 
-async function downloadWithRetry(url, retries = 3, delay = 2000) {
-  for (let i = 0; i < retries; i++) {
+/**
+ * Download image with retry
+ */
+async function downloadWithRetry(url, filePath, retries = 5) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const response = await axios.get(url, { 
+      const response = await axios.get(url, {
         responseType: "arraybuffer",
         timeout: 120000,
-        headers: { "User-Agent": "Mozilla/5.0" }
+        headers: {
+          "User-Agent": "Mozilla/5.0",
+          Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8"
+        },
+        validateStatus: status => status >= 200 && status < 300
       });
-      return response.data;
+
+      fs.writeFileSync(filePath, response.data);
+
+      if (!fs.existsSync(filePath)) {
+        throw new Error("Image file was not created");
+      }
+
+      return filePath;
     } catch (err) {
-      if (i === retries - 1) throw err;
-      await new Promise(res => setTimeout(res, delay));
+      lastError = err;
+
+      console.log(
+        `⚠️ Image download failed ${attempt}/${retries}:`,
+        err.message
+      );
+
+      deleteFile(filePath);
+
+      if (attempt < retries) {
+        await sleep(2000 * attempt);
+      }
     }
   }
+
+  throw lastError || new Error("Image download failed");
+}
+
+/**
+ * Get Xalman Midjourney response
+ *
+ * IMPORTANT:
+ * Xalman sometimes returns HTTP 502 while the JSON body itself
+ * contains status:true and valid image URLs.
+ */
+async function generateImages(prompt, ratio) {
+  const apiUrl =
+    `${API_BASE}/api/midjourney` +
+    `?prompt=${encodeURIComponent(prompt)}` +
+    `&ratio=${encodeURIComponent(ratio)}`;
+
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      console.log(`🔄 Xalman API attempt ${attempt}/5`);
+
+      const response = await axios.get(apiUrl, {
+        timeout: 240000,
+
+        headers: {
+          Accept: "application/json",
+          "User-Agent": "Mozilla/5.0"
+        },
+
+        // VERY IMPORTANT:
+        // Accept 502 because API may return valid JSON with HTTP 502
+        validateStatus: () => true
+      });
+
+      const data = response.data;
+
+      console.log(
+        `Xalman API → HTTP ${response.status} | API status: ${data?.status}`
+      );
+
+      /**
+       * Treat response as SUCCESS if body is valid,
+       * regardless of HTTP status.
+       */
+      if (
+        data &&
+        data.status === true &&
+        Array.isArray(data.images) &&
+        data.images.length > 0
+      ) {
+        console.log(
+          `✅ Xalman API success → ${data.images.length} images`
+        );
+
+        return data;
+      }
+
+      lastError = new Error(
+        data?.message ||
+        `Xalman API returned HTTP ${response.status}`
+      );
+    } catch (err) {
+      lastError = err;
+
+      console.log(
+        `❌ Xalman API attempt ${attempt} failed:`,
+        err.message
+      );
+    }
+
+    if (attempt < 5) {
+      await sleep(3000 * attempt);
+    }
+  }
+
+  throw lastError || new Error("Xalman API failed");
+}
+
+/**
+ * Create 2x2 grid
+ */
+async function createGrid(imagePaths, outputPath) {
+  const images = [];
+
+  for (const file of imagePaths) {
+    const img = await Jimp.read(file);
+    images.push(img);
+  }
+
+  if (!images.length) {
+    throw new Error("No images available for grid");
+  }
+
+  const width = Math.max(...images.map(img => img.bitmap.width));
+  const height = Math.max(...images.map(img => img.bitmap.height));
+
+  const gridWidth = width * 2;
+  const gridHeight = height * 2;
+
+  const canvas = new Jimp(gridWidth, gridHeight, 0xffffffff);
+
+  for (let i = 0; i < Math.min(images.length, 4); i++) {
+    const img = images[i];
+
+    img.contain(width, height);
+
+    const x = (i % 2) * width;
+    const y = Math.floor(i / 2) * height;
+
+    canvas.composite(img, x, y);
+  }
+
+  await canvas.writeAsync(outputPath);
+
+  return outputPath;
 }
 
 module.exports = {
   config: {
     name: "midjourney",
-    version: "1.8.0",
+    version: "2.0.0",
     aliases: ["mj"],
-    author: "Nazrul",
+    author: "Nazrul / Modified by Bokkor x69",
     countDown: 20,
     role: 0,
     isPremium: true,
     requiredMoney: 1000,
+
     description: "Generate AI images with Midjourney",
+
     category: "ai",
-    guide: { en: "{pn} [prompt]" }
-  },
 
-  onStart: async function({ event, args, message }) {
-    if (!args[0]) return message.reply(`• Please provide a prompt.\nExample: ${global.GoatBot.config.prefix}mj A Cat --ar 16:9`);
-    const basePrompt = args.join(" ").trim();
-    const apiUrl = `${apiUrll}/nazrul/imagine?prompt=${encodeURIComponent(basePrompt)}&ratio=1%3A1&resolution=1k`;
-    const loadingMsg = await message.send("⏳ Mj Process started.. please wait!");
-    message.reaction("⏳", event.messageID);
-
-    try {
-      const res = await axios.get(apiUrl, {
-        headers: {
-          "accept": "application/json",
-          "x-api-key": apiKey
-        },
-        timeout: 180000
-      });
-      const data = res.data;
-      if (!data.images || !data.images[0]) throw new Error("No images returned");
-
-      const imageBuffers = [];
-      for (const url of data.images) {
-        const buffer = await downloadWithRetry(url);
-        imageBuffers.push(buffer);
-      }
-      
-      const jimpImages = await Promise.all(imageBuffers.map(buf => Jimp.read(buf)));
-      const width = jimpImages[0].bitmap.width;
-      const height = jimpImages[0].bitmap.height;
-
-      const gridImage = new Jimp(width * 2, height * 2);
-      gridImage.composite(jimpImages[0], 0, 0);
-      gridImage.composite(jimpImages[1], width, 0);
-      gridImage.composite(jimpImages[2], 0, height);
-      gridImage.composite(jimpImages[3], width, height);
-
-      const gridPath = path.join(__dirname, `ok_grid_${data.jobId}_${Date.now()}.png`);
-      await gridImage.writeAsync(gridPath);
-      TEMP_FILES.add(gridPath);
-      setTimeout(() => { if (fs.existsSync(gridPath)) fs.unlinkSync(gridPath); TEMP_FILES.delete(gridPath); }, 1000 * 60 * 60);
-
-      const body = `✅ Midjourney process completed!\n• taskID: ${data.jobId}\n• Reply with 1-4 to get image`;
-
-      message.reply({ body, attachment: fs.createReadStream(gridPath) }, (err, info) => {
-        if (!err) {
-          if (!global.GoatBot.onReply) global.GoatBot.onReply = new Map();
-          global.GoatBot.onReply.set(info.messageID, {
-            commandName: this.config.name,
-            author: event.senderID,
-            taskId: data.jobId,
-            prompt: basePrompt
-          });
-        }
-      });
-      await message.unsend(loadingMsg.messageID);
-      await message.reaction("✅", event.messageID);
-    } catch (e) {
-      console.error(e);
-      await message.unsend(loadingMsg.messageID);
-      message.reaction("❌", event.messageID);
-      message.reply(`❌ Error: ${e.message || "Unknown error occurred"}`);
+    guide: {
+      en:
+        "{pn} [prompt]\n" +
+        "{pn} [prompt] --ar 16:9"
     }
   },
 
-  onReply: async function({ event, Reply, message }) {
-    if (!Reply) return;
-    const { author, taskId } = Reply;
-    if (event.senderID !== author) return;
+  onStart: async function ({ event, args, message }) {
+    let prompt = args.join(" ").trim();
 
-    const input = event.body.trim().toUpperCase();
-    const validCropChoices = ["1", "2", "3", "4"];
+    if (!prompt) {
+      return message.reply(
+        "❌ Please provide a prompt.\n\n" +
+        "Example:\n" +
+        "mj cat\n" +
+        "mj cyberpunk city --ar 16:9"
+      );
+    }
+
+    /**
+     * Ratio detection
+     */
+    let ratio = "1:1";
+
+    const ratioMatch = prompt.match(
+      /(?:--ar|-)(\d+:\d+)/i
+    );
+
+    if (ratioMatch) {
+      ratio = ratioMatch[1];
+
+      prompt = prompt
+        .replace(ratioMatch[0], "")
+        .trim();
+    }
+
+    if (!prompt) {
+      return message.reply("❌ Please provide a valid prompt.");
+    }
+
+    /**
+     * Waiting message
+     */
+    const waitingMessage = await message.reply(
+      "𝐇𝐞𝐥𝐥𝐨 𝐁𝐛𝐲 🎀\n" +
+      "𝐂𝐫𝐞𝐚𝐭𝐢𝐧𝐠 𝟒 𝐌𝐢𝐝𝐣𝐨𝐮𝐫𝐧𝐞𝐲 𝐢𝐦𝐚𝐠𝐞𝐬...\n" +
+      "𝐏𝐥𝐞𝐚𝐬𝐞 𝐰𝐚𝐢𝐭 𝐚 𝐦𝐨𝐦𝐞𝐧𝐭..."
+    );
+
+    const downloadedFiles = [];
+    let gridFile = null;
 
     try {
-      if (validCropChoices.includes(input)) {
-        if (!event.messageReply || !event.messageReply.attachments || !event.messageReply.attachments[0]) {
-          return message.reply("❌ No image found in the replied message.");
-        }
-        const imageUrl = event.messageReply.attachments[0].url;
-        const tempPath = await saveImage(imageUrl, `ok_reply_${taskId}_${Date.now()}.png`);
-        const cropPath = await cropImage(tempPath, input, taskId);
-        return message.reply({ body: `✅ Here's selected image number: ${input}!`, attachment: fs.createReadStream(cropPath) });
+      /**
+       * Generate images
+       */
+      const data = await generateImages(prompt, ratio);
+
+      const imageUrls = data.images.slice(0, 4);
+
+      if (!imageUrls.length) {
+        throw new Error("No images returned from API");
       }
 
-      message.reply("• Invalid input. Reply with 1-4 to get the image.");
-    } catch (e) {
-      message.reaction("❌", event.messageID);
-      console.log(e);
+      /**
+       * Download images
+       */
+      for (let i = 0; i < imageUrls.length; i++) {
+        const filePath = path.join(
+          TEMP_DIR,
+          `mj_${Date.now()}_${i + 1}.png`
+        );
+
+        console.log(
+          `⬇️ Downloading image ${i + 1}/${imageUrls.length}`
+        );
+
+        await downloadWithRetry(
+          imageUrls[i],
+          filePath,
+          5
+        );
+
+        downloadedFiles.push(filePath);
+      }
+
+      /**
+       * Create grid
+       */
+      gridFile = path.join(
+        TEMP_DIR,
+        `mj_grid_${Date.now()}.jpg`
+      );
+
+      await createGrid(
+        downloadedFiles,
+        gridFile
+      );
+
+      /**
+       * Delete downloaded individual images
+       * after grid has been created.
+       */
+      for (const file of downloadedFiles) {
+        deleteFile(file);
+      }
+
+      /**
+       * Send grid
+       */
+      const sentMessage = await message.reply({
+        body:
+          `𝐌𝐢𝐝𝐣𝐨𝐮𝐫𝐧𝐞𝐲 𝐑𝐞𝐬𝐮𝐥𝐭 🎨\n\n` +
+          `𝐏𝐫𝐨𝐦𝐩𝐭: ${prompt}\n` +
+          `𝐑𝐚𝐭𝐢𝐨: ${ratio}\n\n` +
+          `𝐑𝐞𝐩𝐥𝐲 𝟏-𝟒 𝐭𝐨 𝐠𝐞𝐭 𝐚 𝐬𝐢𝐧𝐠𝐥𝐞 𝐢𝐦𝐚𝐠𝐞.`,
+        attachment: fs.createReadStream(gridFile)
+      });
+
+      /**
+       * Auto delete grid
+       */
+      autoDelete(gridFile, 3000);
+
+      /**
+       * Save reply information
+       */
+      if (
+        global.GoatBot &&
+        global.GoatBot.onReply &&
+        sentMessage &&
+        sentMessage.messageID
+      ) {
+        global.GoatBot.onReply.set(
+          sentMessage.messageID,
+          {
+            commandName: this.config.name,
+            messageID: sentMessage.messageID,
+            author: event.senderID,
+            images: imageUrls,
+            prompt,
+            ratio
+          }
+        );
+      }
+
+      /**
+       * Delete waiting message
+       */
+      try {
+        if (
+          waitingMessage &&
+          waitingMessage.messageID &&
+          global.GoatBot &&
+          global.GoatBot.api
+        ) {
+          global.GoatBot.api.unsendMessage(
+            waitingMessage.messageID
+          );
+        }
+      } catch {}
+    } catch (error) {
+      console.error(
+        "❌ MIDJOURNEY ERROR:",
+        error
+      );
+
+      /**
+       * Cleanup
+       */
+      for (const file of downloadedFiles) {
+        deleteFile(file);
+      }
+
+      if (gridFile) {
+        deleteFile(gridFile);
+      }
+
+      try {
+        if (
+          waitingMessage &&
+          waitingMessage.messageID &&
+          global.GoatBot &&
+          global.GoatBot.api
+        ) {
+          global.GoatBot.api.unsendMessage(
+            waitingMessage.messageID
+          );
+        }
+      } catch {}
+
+      return message.reply(
+        `❌ Error: ${error.message}`
+      );
+    }
+  },
+
+  onReply: async function ({
+    event,
+    Reply,
+    message
+  }) {
+    try {
+      const choice = parseInt(
+        event.body?.trim()
+      );
+
+      if (
+        isNaN(choice) ||
+        choice < 1 ||
+        choice > Reply.images.length
+      ) {
+        return message.reply(
+          `❌ Please reply with a number between 1-${Reply.images.length}.`
+        );
+      }
+
+      const imageUrl =
+        Reply.images[choice - 1];
+
+      const filePath = path.join(
+        TEMP_DIR,
+        `mj_single_${Date.now()}_${choice}.png`
+      );
+
+      /**
+       * Download selected image
+       */
+      await downloadWithRetry(
+        imageUrl,
+        filePath,
+        5
+      );
+
+      /**
+       * Send selected image
+       */
+      await message.reply({
+        body:
+          `𝐌𝐢𝐝𝐣𝐨𝐮𝐫𝐧𝐞𝐲 𝐈𝐦𝐚𝐠𝐞 ${choice} 🎨`,
+        attachment: fs.createReadStream(filePath)
+      });
+
+      /**
+       * Delete after sending
+       */
+      autoDelete(filePath, 3000);
+
+    } catch (error) {
+      console.error(
+        "❌ MIDJOURNEY REPLY ERROR:",
+        error
+      );
+
+      return message.reply(
+        `❌ Error: ${error.message}`
+      );
     }
   }
 };

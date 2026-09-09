@@ -9,75 +9,68 @@ module.exports = {
   config: {
     name: "tempmail",
     aliases: ["tmp", "tm"],
-    version: "9.1",
+    version: "9.2",
     author: "Bokkor x69",
-    countDown: 0,
+    countDown: 5,
     role: 0,
-    description: {
-      bn: "𝙏𝙚𝙢𝙥 𝙢𝙖𝙞𝙡 𝙜𝙚𝙣𝙚𝙧𝙖𝙩𝙚 𝙤𝙧 𝙞𝙣𝙗𝙤𝙭 𝙘𝙝𝙚𝙘𝙠",
-      en: "𝙂𝙚𝙣𝙚𝙧𝙖𝙩𝙚 𝙩𝙚𝙢𝙥 𝙢𝙖𝙞𝙡 𝙖𝙣𝙙 𝙘𝙝𝙚𝙘𝙠 𝙞𝙣𝙗𝙤𝙭"
-    },
-    category: "utility",
+    shortDescription: "Temp-Mail",
+    longDescription: "Generate temporary email and check inbox.",
+    category: "tools",
     guide: {
       en:
         "{pn}\n" +
+        "{pn} new\n" +
         "{pn} inbox\n" +
         "{pn} inbox <email>\n" +
-        "{pn} info\n" +
-        "{pn} new"
+        "{pn} info"
     }
   },
 
-  langs: {
-    en: {
-      noSession: "❌ | 𝙉𝙤 𝙖𝙘𝙩𝙞𝙫𝙚 𝙢𝙖𝙞𝙡.",
-      mailNotFound: "❌ | 𝙏𝙝𝙞𝙨 𝙢𝙖𝙞𝙡 𝙬𝙖𝙨 𝙣𝙤𝙩 𝙜𝙚𝙣𝙚𝙧𝙖𝙩𝙚𝙙 𝙝𝙚𝙧𝙚.",
-      error: "❌ | %1"
-    }
-  },
-
-  onStart: async function ({ api, event, args, getLang }) {
-    const uid = event.senderID;
+  onStart: async function ({ api, event, args }) {
+    const { threadID, messageID, senderID } = event;
     const action = (args[0] || "generate").toLowerCase();
 
-    // Fix old / broken sessions
-    if (!global.tempMailSessions[uid]) {
-      global.tempMailSessions[uid] = {
+    if (!global.tempMailSessions[senderID]) {
+      global.tempMailSessions[senderID] = {
         current: null,
         mails: {}
       };
     }
 
-    const userSessions = global.tempMailSessions[uid];
+    const session = global.tempMailSessions[senderID];
 
-    if (!userSessions.mails || typeof userSessions.mails !== "object") {
-      userSessions.mails = {};
-    }
+    if (!session.mails || typeof session.mails !== "object")
+      session.mails = {};
 
-    if (!("current" in userSessions)) {
-      userSessions.current = null;
-    }
+    if (!("current" in session))
+      session.current = null;
 
     /*
      * GENERATE / NEW
      */
     if (["generate", "gen", "new"].includes(action)) {
+      const waitMsg = await api.sendMessage(
+        "⏳ Processing... Creating temporary mailbox.",
+        threadID
+      );
+
       try {
         const { data } = await axios.get(`${API}/gen`, {
           timeout: 15000
         });
 
         if (!data?.email || !data?.token) {
+          await api.unsendMessage(waitMsg.messageID);
           return api.sendMessage(
-            getLang("error", "Invalid API response."),
-            event.threadID,
-            event.messageID
+            "❌ Failed to generate temporary email.",
+            threadID,
+            messageID
           );
         }
 
         const email = String(data.email).trim().toLowerCase();
 
-        const session = {
+        session.mails[email] = {
           email: data.email,
           password: data.password || "N/A",
           token: data.token,
@@ -85,34 +78,35 @@ module.exports = {
           createdAt: Date.now()
         };
 
-        // Save email session
-        userSessions.mails[email] = session;
+        session.current = email;
 
-        // Set latest/current email
-        userSessions.current = email;
+        await api.unsendMessage(waitMsg.messageID);
 
-        return api.sendMessage(
+        const output =
 `╭─「 𝙏𝙀𝙈𝙋 𝙈𝘼𝙄𝙇 」─╮
 │
-│ 𝙀𝙢𝙖𝙞𝙡 : ${data.email}
-│ 𝙋𝙖𝙨𝙨 : ${data.password || "N/A"}
+│ 📧 𝙀𝙢𝙖𝙞𝙡 : ${data.email}
+│ 🔑 𝙋𝙖𝙨𝙨 : ${data.password || "N/A"}
 │
-╰──────────────╯
-𝙐𝙨𝙚: 𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙞𝙣𝙗𝙤𝙭`,
-          event.threadID,
-          event.messageID
-        );
-
-      } catch (e) {
-        console.error("TEMPMAIL GEN:", e);
+╰────────────────╯
+💡 𝙐𝙨𝙚:
+𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙞𝙣𝙗𝙤𝙭`;
 
         return api.sendMessage(
-          getLang(
-            "error",
-            e.response?.data?.message || e.message
-          ),
-          event.threadID,
-          event.messageID
+          output,
+          threadID,
+          messageID
+        );
+
+      } catch (err) {
+        console.error("TEMPMAIL GEN:", err);
+
+        await api.unsendMessage(waitMsg.messageID);
+
+        return api.sendMessage(
+          "❌ Connection failed with Temp-Mail API.",
+          threadID,
+          messageID
         );
       }
     }
@@ -121,74 +115,69 @@ module.exports = {
      * INFO
      */
     if (action === "info") {
-      const current = userSessions.current;
-      const mail = current
-        ? userSessions.mails[current]
-        : null;
+      const current = session.current;
+      const mail = current ? session.mails[current] : null;
 
       if (!mail) {
         return api.sendMessage(
-          getLang("noSession"),
-          event.threadID,
-          event.messageID
+          "❌ No active temporary mail.",
+          threadID,
+          messageID
         );
       }
 
-      return api.sendMessage(
-`𝙏𝙀𝙈𝙋 𝙈𝘼𝙄𝙇
+      const output =
+`╭─「 𝙈𝘼𝙄𝙇 𝙄𝙉𝙁𝙊 」─╮
+│
+│ 📧 𝙀𝙢𝙖𝙞𝙡 : ${mail.email}
+│ 🔑 𝙋𝙖𝙨𝙨 : ${mail.password}
+│ 🆔 𝙄𝘿 : ${mail.id}
+│
+╰────────────────╯`;
 
-𝙀𝙢𝙖𝙞𝙡 : ${mail.email}
-𝙋𝙖𝙨𝙨 : ${mail.password}
-𝙄𝘿 : ${mail.id}`,
-        event.threadID,
-        event.messageID
+      return api.sendMessage(
+        output,
+        threadID,
+        messageID
       );
     }
 
     /*
      * INBOX
-     *
-     * tempmail inbox
-     * = latest generated email
-     *
-     * tempmail inbox email@example.com
-     * = specific generated email
      */
-    if (["inbox", "refresh", "mail"].includes(action)) {
-      let targetEmail = args
-        .slice(1)
-        .join(" ")
-        .trim();
-
+    if (["inbox", "check", "refresh", "mail"].includes(action)) {
+      let targetEmail = args.slice(1).join(" ").trim();
       let mail;
 
-      // No email = latest/current email
+      // Use current/latest email
       if (!targetEmail) {
-        targetEmail = userSessions.current;
+        targetEmail = session.current;
 
         if (targetEmail) {
-          mail = userSessions.mails[
-            targetEmail.toLowerCase()
-          ];
+          mail = session.mails[targetEmail.toLowerCase()];
         }
       }
 
-      // Specific email
+      // Specific generated email
       else {
         targetEmail = targetEmail.toLowerCase();
-
-        mail = userSessions.mails[targetEmail];
+        mail = session.mails[targetEmail];
       }
 
       if (!mail) {
         return api.sendMessage(
           targetEmail
-            ? getLang("mailNotFound")
-            : getLang("noSession"),
-          event.threadID,
-          event.messageID
+            ? "❌ This email was not generated by this command."
+            : "❌ No active temporary mail.",
+          threadID,
+          messageID
         );
       }
+
+      const waitMsg = await api.sendMessage(
+        `🔄 Checking inbox...\n📧 ${mail.email}`,
+        threadID
+      );
 
       try {
         const { data } = await axios.get(
@@ -205,51 +194,80 @@ module.exports = {
           ? data.answer
           : [];
 
-        // Empty inbox
+        await api.unsendMessage(waitMsg.messageID);
+
+        /*
+         * EMPTY INBOX
+         */
         if (!mails.length) {
           return api.sendMessage(
-`𝙄𝙉𝘽𝙊𝙓
-
-𝙀𝙢𝙖𝙞𝙡 : ${mail.email}
-𝙉𝙤 𝙣𝙚𝙬 𝙢𝙖𝙞𝙡.`,
-            event.threadID,
-            event.messageID
+`╭─「 𝙄𝙉𝘽𝙊𝙓 」─╮
+│
+│ 📧 ${mail.email}
+│
+│ 📭 No new mail.
+│
+╰────────────────╯`,
+            threadID,
+            messageID
           );
         }
 
-        // Inbox output
-        let msg =
-`𝙄𝙉𝘽𝙊𝙓 • ${mails.length}
-
-𝙀𝙢𝙖𝙞𝙡 : ${mail.email}
-
+        /*
+         * INBOX OUTPUT
+         */
+        let inboxText =
+`╭─「 𝙄𝙉𝘽𝙊𝙓 」─╮
+│
+│ 📧 ${mail.email}
+│ 📬 Total: ${mails.length}
+╰────────────────╯
 `;
 
-        mails.slice(0, 5).forEach((m, i) => {
-          msg +=
-`#${i + 1} ${m.from || "Unknown"}
-𝙎𝙪𝙗𝙟𝙚𝙘𝙩 : ${m.subject || "No subject"}
-${m.intro || ""}
+        mails.slice(0, 5).forEach((m, index) => {
+          const from =
+            m.from ||
+            m.sender ||
+            "Unknown";
 
+          const subject =
+            m.subject ||
+            "No subject";
+
+          const intro =
+            m.intro ||
+            m.text ||
+            m.body ||
+            "";
+
+          inboxText +=
+`
+┌─「 𝙈𝘼𝙄𝙇 #${index + 1} 」
+│ 👤 From: ${from}
+│ 📌 Subject: ${subject}
+│
+│ ${String(intro)
+  .replace(/\n+/g, "\n│ ")
+  .slice(0, 700)}
+└────────────────
 `;
         });
 
         return api.sendMessage(
-          msg.trim(),
-          event.threadID,
-          event.messageID
+          inboxText.trim(),
+          threadID,
+          messageID
         );
 
-      } catch (e) {
-        console.error("TEMPMAIL INBOX:", e);
+      } catch (err) {
+        console.error("TEMPMAIL INBOX:", err);
+
+        await api.unsendMessage(waitMsg.messageID);
 
         return api.sendMessage(
-          getLang(
-            "error",
-            e.response?.data?.message || e.message
-          ),
-          event.threadID,
-          event.messageID
+          "❌ Failed to check inbox. The mail may have expired.",
+          threadID,
+          messageID
         );
       }
     }
@@ -258,15 +276,19 @@ ${m.intro || ""}
      * HELP
      */
     return api.sendMessage(
-`𝙏𝙀𝙈𝙋𝙈𝘼𝙄𝙇
-
-𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡
-𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙞𝙣𝙗𝙤𝙭
-𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙞𝙣𝙗𝙤𝙭 <𝙚𝙢𝙖𝙞𝙡>
-𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙞𝙣𝙛𝙤
-𝙩𝙚𝙢𝙥𝙢𝙖𝙞𝙡 𝙣𝙚𝙬`,
-      event.threadID,
-      event.messageID
+`╭─「 𝙏𝙀𝙈𝙋 𝙈𝘼𝙄𝙇 」─╮
+│
+│ 📧 ${action === "help" ? "Commands" : "Usage"}
+│
+│ ➜ tempmail
+│ ➜ tempmail new
+│ ➜ tempmail inbox
+│ ➜ tempmail inbox <email>
+│ ➜ tempmail info
+│
+╰────────────────╯`,
+      threadID,
+      messageID
     );
   }
 };

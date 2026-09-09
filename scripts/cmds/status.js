@@ -1,169 +1,305 @@
-
+const fs = require("fs");
 const os = require("os");
+const moment = require("moment-timezone");
 
 module.exports = {
   config: {
-    name: "status",
-    aliases: ["health", "ping"],
-    version: "2.4.60",
-    author: "ST | Sheikh Tamim",
+    name: "stats",
+    aliases: ["botstats" , "ping"],
+    version: "3.1",
+    author: "xalman",
     role: 0,
-    shortDescription: { en: "Bot health info and ping" },
-    longDescription: { en: "Shows latency, uptime, and system resource usage with enhanced animations" },
-    category: "utility",
-    guide: {
-      en: "/status or /ping"
-    }
+    shortDescription: "Shows total users, groups, uptime and system stats",
+    longDescription: "Fetches total users, groups, uptime, and system information.",
+    category: "owner"
   },
 
-  ST: async function ({ api, event, threadsData, usersData, message }) {
-    const { threadID, messageID } = event;
-    
-    const loadingStages = [
-      "🔄 Initializing system diagnostics...",
-      "📡 Measuring network latency...", 
-      "💾 Analyzing system resources...",
-      "📊 Compiling statistics...",
-      "✅ Finalizing report..."
-    ];
-    
-    let currentStage = 0;
-    let loadingProgress = 0;
-    
-    const loadingMessage = await api.sendMessage(loadingStages[0], threadID);
-    
-    // Create progress bar function
-    const createProgressBar = (progress) => {
-      const totalBars = 10;
-      const filledBars = Math.floor((progress / 100) * totalBars);
-      const emptyBars = totalBars - filledBars;
-      
-      const progressBar = '▰'.repeat(filledBars) + '▱'.repeat(emptyBars);
-      return `[${progressBar}] ${Math.floor(progress)}%`;
-    };
-    
-    let editCount = 0;
-    const maxEdits = 4; // Show progress 4 times
-    
-    const loadingInterval = setInterval(async () => {
-      editCount++;
-      loadingProgress += Math.random() * 15 + 20;
-      
-      if (editCount >= maxEdits || loadingProgress >= 100) {
-        loadingProgress = 100;
-        clearInterval(loadingInterval);
-        
-        setTimeout(() => generateFinalStatus(), 500);
-        return;
-      }
-      
-      const progressBar = createProgressBar(loadingProgress);
-      const stageIndex = Math.min(Math.floor(loadingProgress / 25), loadingStages.length - 2);
-      const stageText = loadingStages[stageIndex];
-      
-      try {
+  onStart: async function({
+    api,
+    event,
+    args,
+    usersData,
+    threadsData,
+    Threads
+  }) {
+    try {
+      const { threadID, messageID } = event;
+
+      const loadingMsg = await api.sendMessage(
+`╭───〔 📊 𝗟𝗢𝗔𝗗𝗜𝗡𝗚 〕───╮
+│
+│ ░░░░░░░░░░ 𝟬%
+│
+╰─────────────────────`,
+        threadID
+      );
+
+      const steps = [
+        { percent: 20, filled: 2 },
+        { percent: 50, filled: 5 },
+        { percent: 80, filled: 8 },
+        { percent: 100, filled: 10 }
+      ];
+
+      for (const step of steps) {
+        const bar =
+          "█".repeat(step.filled) +
+          "░".repeat(10 - step.filled);
+
         await api.editMessage(
-          `${stageText}\n\n${progressBar}\n📈 ${Math.floor(loadingProgress)}% Complete`,
-          loadingMessage.messageID
+`╭───〔 📊 𝗟𝗢𝗔𝗗𝗜𝗡𝗚 〕───╮
+│
+│ ${bar} ${step.percent}%
+│
+╰─────────────────────`,
+          loadingMsg.messageID
         );
-      } catch (err) {
-        // Silent error handling
+
+        await new Promise(resolve =>
+          setTimeout(resolve, 400)
+        );
       }
-    }, 800);
-    
-    const generateFinalStatus = async () => {
-      try {
-        // Generate random ping values
-        const apiPing = Math.floor(Math.random() * 35) + 15;
-        const botPing = Math.floor(Math.random() * 200) + 100;
-        
-        // Calculate uptime
-        const uptimeSec = process.uptime();
-        const uptimeH = Math.floor(uptimeSec / 3600);
-        const uptimeM = Math.floor((uptimeSec % 3600) / 60);
-        const uptimeS = Math.floor(uptimeSec % 60);
 
-        const totalMem = os.totalmem() / (1024 * 1024);
-        const freeMem = os.freemem() / (1024 * 1024);
-        const usedMem = totalMem - freeMem;
-        const memUsagePercent = ((usedMem / totalMem) * 100).toFixed(1);
+      let usersCount = 0;
 
-        const cpus = os.cpus();
-        const cpuModel = cpus[0].model.split(' ').slice(0, 3).join(' ');
-        const cpuCores = cpus.length;
+      if (
+        usersData &&
+        typeof usersData.getAll === "function"
+      ) {
+        const allUsers = await usersData.getAll();
 
-        const loadAvg = os.loadavg().map(avg => avg.toFixed(2));
-        const osUptimeSec = os.uptime();
-        const osUpH = Math.floor(osUptimeSec / 3600);
-        const osUpM = Math.floor((osUptimeSec % 3600) / 60);
-
-        const nodeVersion = process.version;
-        const platform = os.platform();
-        const arch = os.arch();
-
-        // Get database stats
-        const totalThreads = global.db?.allThreadData?.length || 0;
-        const totalUsers = global.db?.allUserData?.length || 0;
-        
-        const getStatusIndicator = (ping) => {
-          if (ping < 100) return "🟢 Excellent";
-          if (ping < 300) return "🟡 Good";
-          if (ping < 500) return "🟠 Fair";
-          return "🔴 Poor";
-        };
-        
-        const getMemoryStatus = (percent) => {
-          if (percent < 60) return "🟢 Optimal";
-          if (percent < 80) return "🟡 Moderate";
-          return "🔴 High";
-        };
-
-        const response = `╭─────────────────────────────────╮
-│            BOT STATUS           │
-╰─────────────────────────────────╯
-
-📡 Network Performance
-├─ API Ping: ${apiPing}ms ${getStatusIndicator(apiPing)}
-├─ Bot Ping: ${botPing}ms ${getStatusIndicator(botPing)}
-└─ Status: Online & Operational ✅
-
-⏱️ Uptime Statistics
-├─ Bot Uptime: ${uptimeH}h ${uptimeM}m ${uptimeS}s
-└─ System Uptime: ${osUpH}h ${osUpM}m
-
-💾 Memory Usage
-├─ Used: ${usedMem.toFixed(1)}MB / ${totalMem.toFixed(1)}MB
-├─ Percentage: ${memUsagePercent}% ${getMemoryStatus(parseFloat(memUsagePercent))}
-└─ Available: ${freeMem.toFixed(1)}MB
-
-🧠 System Specifications
-├─ CPU: ${cpuModel}
-├─ Cores: ${cpuCores} cores
-├─ Load Average: ${loadAvg.join(", ")}
-├─ Platform: ${platform} (${arch})
-└─ Node.js: ${nodeVersion}
-
-👥 Bot Statistics
-├─ Total Threads: ${totalThreads.toLocaleString()}
-├─ Total Users: ${totalUsers.toLocaleString()}
-└─ Active Sessions: ${Object.keys(global.GoatBot?.onReply || {}).length}
-
-╭─────────────────────────────────╮
-│     𝗣𝗼𝘄𝗲𝗿𝗲𝗱 𝗯𝘆 | 𝗕𝗢𝗞𝗞𝗢𝗥 𝗫𝟲𝟵    │
-╰─────────────────────────────────╯`;
-
-        await api.editMessage(response, loadingMessage.messageID);
-      } catch (error) {
-        console.error('Status command error:', error);
+        if (Array.isArray(allUsers)) {
+          usersCount = allUsers.length;
+        } else if (
+          allUsers &&
+          typeof allUsers === "object"
+        ) {
+          usersCount = Object.keys(allUsers).length;
+        }
+      } else if (
+        global.users &&
+        typeof global.users === "object"
+      ) {
+        usersCount = Object.keys(global.users).length;
+      } else {
         try {
-          await api.editMessage(
-            "❌ Error generating status report. Please try again later.",
-            loadingMessage.messageID
+          const raw = fs.readFileSync(
+            "./data/users.json",
+            "utf8"
           );
-        } catch (err) {
-          return message.reply("❌ Error generating status report. Please try again later.");
+
+          const parsed = JSON.parse(raw);
+
+          usersCount = Array.isArray(parsed)
+            ? parsed.length
+            : Object.keys(parsed).length;
+        } catch (e) {
+          usersCount = 0;
         }
       }
-    };
+
+      let groupsCount = 0;
+
+      if (
+        threadsData &&
+        typeof threadsData.getAll === "function"
+      ) {
+        const allThreads = await threadsData.getAll();
+
+        if (Array.isArray(allThreads)) {
+          groupsCount = allThreads.length;
+        } else if (
+          allThreads &&
+          typeof allThreads === "object"
+        ) {
+          groupsCount = Object.keys(allThreads).length;
+        }
+      } else if (
+        Threads &&
+        typeof Threads.getAll === "function"
+      ) {
+        const all = await Threads.getAll();
+
+        groupsCount = Array.isArray(all)
+          ? all.length
+          : Object.keys(all || {}).length;
+      } else if (
+        api &&
+        typeof api.getThreadList === "function"
+      ) {
+        try {
+          const list = await new Promise(
+            (resolve, reject) => {
+              api.getThreadList(
+                500,
+                null,
+                (err, data) => {
+                  if (err) return reject(err);
+                  resolve(data || []);
+                }
+              );
+            }
+          );
+
+          groupsCount = Array.isArray(list)
+            ? list.length
+            : 0;
+        } catch (e) {}
+      }
+
+      if (groupsCount === 0) {
+        try {
+          const raw = fs.readFileSync(
+            "./data/threads.json",
+            "utf8"
+          );
+
+          const parsed = JSON.parse(raw);
+
+          groupsCount = Array.isArray(parsed)
+            ? parsed.length
+            : Object.keys(parsed || {}).length;
+        } catch (e) {}
+      }
+
+      const uptime = process.uptime();
+
+      const days = Math.floor(
+        uptime / (3600 * 24)
+      );
+
+      const hours = Math.floor(
+        (uptime % (3600 * 24)) / 3600
+      );
+
+      const minutes = Math.floor(
+        (uptime % 3600) / 60
+      );
+
+      const seconds = Math.floor(
+        uptime % 60
+      );
+
+      const uptimeString =
+        `${days}d ${hours}h ${minutes}m ${seconds}s`;
+
+      const totalMemory = os.totalmem();
+      const freeMemory = os.freemem();
+      const usedMemory =
+        totalMemory - freeMemory;
+
+      const memPercentage =
+        ((usedMemory / totalMemory) * 100)
+          .toFixed(1);
+
+      const totalMemoryGB =
+        (totalMemory / 1024 / 1024 / 1024)
+          .toFixed(2);
+
+      const usedMemoryGB =
+        (usedMemory / 1024 / 1024 / 1024)
+          .toFixed(2);
+
+      const cpuModel =
+        os.cpus()[0]?.model
+          ?.split("@")[0]
+          ?.trim() || "Unknown";
+
+      const cpuCores = os.cpus().length;
+
+      const cpuLoad =
+        os.loadavg()[0].toFixed(2);
+
+      const pingStart = Date.now();
+
+      await api.sendMessage("", threadID);
+
+      const pingEnd = Date.now();
+      const ping = pingEnd - pingStart;
+
+      const timeBD = moment()
+        .tz("Asia/Dhaka")
+        .format("DD MMM YYYY, hh:mm:ss A");
+
+      const nodeVersion = process.version;
+
+      const memoryUsage =
+        process.memoryUsage();
+
+      const heapUsedMB =
+        (memoryUsage.heapUsed /
+          1024 /
+          1024).toFixed(2);
+
+      const rssMB =
+        (memoryUsage.rss /
+          1024 /
+          1024).toFixed(2);
+
+      const memBarFilled = Math.round(
+        (usedMemory / totalMemory) * 10
+      );
+
+      const memBarEmpty =
+        10 - memBarFilled;
+
+      const memBar =
+        "█".repeat(memBarFilled) +
+        "░".repeat(memBarEmpty);
+
+      const health =
+        memPercentage < 80
+          ? "𝗛𝗲𝗮𝗹𝘁𝗵𝘆 🟢"
+          : memPercentage < 90
+          ? "𝗪𝗮𝗿𝗻𝗶𝗻𝗴 🟡"
+          : "𝗛𝗶𝗴𝗵 𝗨𝘀𝗮𝗴𝗲 🔴";
+
+      const msg =
+`╭───〔 📊 𝗕𝗢𝗧 𝗦𝗧𝗔𝗧𝗦 〕───╮
+│
+│ 👤 𝗨𝘀𝗲𝗿𝘀       : ${usersCount}
+│ 👥 𝗚𝗿𝗼𝘂𝗽𝘀      : ${groupsCount}
+│ 🎀 𝗦𝘁𝗮𝘁𝘂𝘀      : ${health}
+│
+│ ⏱️ 𝗨𝗽𝘁𝗶𝗺𝗲      : ${uptimeString}
+│ 🕒 𝗧𝗶𝗺𝗲        : ${timeBD}
+│
+├───〔 💾 𝗥𝗔𝗠 〕───
+│
+│ ${memBar} ${memPercentage}%
+│ ${usedMemoryGB} 𝗚𝗕 / ${totalMemoryGB} 𝗚𝗕
+│
+├───〔 🖥️ 𝗦𝗬𝗦𝗧𝗘𝗠 〕───
+│
+│ 🖥️ 𝗖𝗣𝗨         : ${cpuModel}
+│ ⚙️ 𝗖𝗼𝗿𝗲𝘀       : ${cpuCores}
+│ ⚡ 𝗟𝗼𝗮𝗱        : ${cpuLoad}%
+│
+├───〔 📡 𝗣𝗘𝗥𝗙𝗢𝗥𝗠𝗔𝗡𝗖𝗘 〕───
+│
+│ 🏓 𝗣𝗶𝗻𝗴        : ${ping}ms
+│ 📦 𝗡𝗼𝗱𝗲        : ${nodeVersion}
+│ 🧠 𝗛𝗲𝗮𝗽        : ${heapUsedMB}𝗠𝗕
+│ 📊 𝗥𝗦𝗦         : ${rssMB}𝗠𝗕
+│
+╰─────────────────────`;
+
+      return api.editMessage(
+        msg,
+        loadingMsg.messageID
+      );
+
+    } catch (error) {
+      console.error(
+        "Stats command error:",
+        error
+      );
+
+      return api.sendMessage(
+        "❌ 𝗘𝗿𝗿𝗼𝗿: Unable to fetch bot stats.",
+        event.threadID,
+        event.messageID
+      );
+    }
   }
 };

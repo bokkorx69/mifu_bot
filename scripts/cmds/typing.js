@@ -1,75 +1,75 @@
 const fs = require("fs-extra");
 
 module.exports = {
-	config: {
-		name: "typing",
-		aliases: [],
-		version: "2.4.78",
-		author: "ST | Sheikh Tamim",
-		countDown: 5,
-		role: 2,
-		description: "Manage typing indicator for bot messages",
-		category: "config",
-		guide: {
-			vi: "{pn} status: hiển thị trạng thái hiện tại\n" +
-				"{pn} on|off: bật/tắt typing indicator\n" +
-				"{pn} duration <milliseconds>: đặt thời lượng typing (ví dụ 4000)",
-			en: "{pn} status: show current typing setting\n" +
-				"{pn} on|off: enable/disable typing indicator\n" +
-				"{pn} duration <milliseconds>: set typing duration (e.g. 4000)"
-		}
-	},
+  config: {
+    name: "typingindicator",
+    aliases: ["typing", "typingtoggle"],
+    version: "1.0",
+    author: "xalman",
+    countDown: 5,
+    role: 2,
+    shortDescription: { en: "Toggle the global typing indicator" },
+    longDescription: { en: "Turn the typing indicator on/off globally and set how long it shows (ms)" },
+    category: "owner",
+    guide: {
+      en:
+        "   {pn} on\n" +
+        "   {pn} off\n" +
+        "   {pn} duration <milliseconds>\n" +
+        "   {pn} (no args) → show current status"
+    }
+  },
 
-	langs: {
-		vi: {
-			status: "Typing indicator: %1\nThời lượng: %2 ms",
-			enabled: "Typing indicator đã bật.",
-			disabled: "Typing indicator đã tắt.",
-			duration: "Typing duration đặt thành %1 ms.",
-			invalidDuration: "Giá trị thời lượng không hợp lệ (phải là số > 0).",
-			invalidSyntax: "Cú pháp không hợp lệ. Sử dụng: {pn} on|off|status|duration <ms>"
-		},
-		en: {
-			status: "⌨️ 𝙏𝙮𝙥𝙞𝙣𝙜 𝙞𝙣𝙙𝙞𝙘𝙖𝙩𝙤𝙧: %1\n⏱️ 𝘿𝙪𝙧𝙖𝙩𝙞𝙤𝙣: %2 𝙢𝙨",
-enabled: "✅ 𝙏𝙮𝙥𝙞𝙣𝙜 𝙞𝙣𝙙𝙞𝙘𝙖𝙩𝙤𝙧 𝙞𝙨 𝙚𝙣𝙖𝙗𝙡𝙚𝙙.",
-disabled: "❌ 𝙏𝙮𝙥𝙞𝙣𝙜 𝙞𝙣𝙙𝙞𝙘𝙖𝙩𝙤𝙧 𝙞𝙨 𝙙𝙞𝙨𝙖𝙗𝙡𝙚𝙙.",
-duration: "✅ 𝙏𝙮𝙥𝙞𝙣𝙜 𝙙𝙪𝙧𝙖𝙩𝙞𝙤𝙣 𝙨𝙚𝙩 𝙩𝙤 %1 𝙢𝙨.",
-invalidDuration: "❌ 𝙄𝙣𝙫𝙖𝙡𝙞𝙙 𝙙𝙪𝙧𝙖𝙩𝙞𝙤𝙣 (𝙢𝙪𝙨𝙩 𝙗𝙚 𝙖 𝙣𝙪𝙢𝙗𝙚𝙧 > 0).",
-invalidSyntax: "❌ 𝙄𝙣𝙫𝙖𝙡𝙞𝙙 𝙨𝙮𝙣𝙩𝙖𝙭. 𝙐𝙨𝙚: {pn} 𝙤𝙣|𝙤𝙛𝙛|𝙨𝙩𝙖𝙩𝙪𝙨|𝙙𝙪𝙧𝙖𝙩𝙞𝙤𝙣 <𝙢𝙨>"
-		}
-	},
+  langs: {
+    en: {
+      turnedOn: "✅ Typing indicator turned ON.",
+      turnedOff: "🚫 Typing indicator turned OFF.",
+      durationSet: "⏱️ Typing indicator duration set to %1 ms.",
+      invalidDuration: "❌ Please provide a valid duration in milliseconds (e.g. %1 duration 1000).",
+      status: "📡 𝗧𝗬𝗣𝗜𝗡𝗚 𝗜𝗡𝗗𝗜𝗖𝗔𝗧𝗢𝗥\n━━━━━━━━━━━━━━━\n• Status : %1\n• Duration : %2 ms\n\n%3"
+    }
+  },
 
-	ST: async function({ message, args, getLang }) {
-		const command = args[0] ? args[0].toString().toLowerCase() : "";
-		const config = global.GoatBot.config || {};
+  onStart: async function ({ args, message, getLang, prefix, commandName }) {
+    const { config } = global.GoatBot;
+    const { client } = global;
 
-		if (!command || command === "status") {
-			const enabled = config.enableTypingIndicator ? "ON" : "OFF";
-			const duration = Number(config.typingDuration) || 4000;
-			return message.reply(getLang("status", enabled, duration));
-		}
+    if (!config.typingIndicator)
+      config.typingIndicator = { enable: true, duration: 1000 };
 
-		if (command === "on" || command === "off") {
-			config.enableTypingIndicator = command === "on";
-			fs.writeFileSync(global.client.dirConfig, JSON.stringify(config, null, 2));
-			if (global.GoatBot && typeof global.GoatBot.refreshFcaConfig === 'function') {
-				global.GoatBot.refreshFcaConfig();
-			}
-			return message.reply(getLang(config.enableTypingIndicator ? "enabled" : "disabled"));
-		}
+    const sub = (args[0] || "").toLowerCase();
 
-		if (command === "duration") {
-			if (!args[1]) return message.reply(getLang("invalidSyntax"));
-			const duration = parseInt(args[1]);
-			if (isNaN(duration) || duration <= 0) return message.reply(getLang("invalidDuration"));
-			config.typingDuration = duration;
-			fs.writeFileSync(global.client.dirConfig, JSON.stringify(config, null, 2));
-			if (global.GoatBot && typeof global.GoatBot.refreshFcaConfig === 'function') {
-				global.GoatBot.refreshFcaConfig();
-			}
-			return message.reply(getLang("duration", duration));
-		}
+    if (sub === "on") {
+      config.typingIndicator.enable = true;
+      fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2));
+      return message.reply(getLang("turnedOn"));
+    }
 
-		return message.reply(getLang("invalidSyntax"));
-	}
+    if (sub === "off") {
+      config.typingIndicator.enable = false;
+      fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2));
+      return message.reply(getLang("turnedOff"));
+    }
+
+    if (sub === "duration") {
+      const ms = Number(args[1]);
+      if (!ms || ms <= 0)
+        return message.reply(getLang("invalidDuration", `${prefix}${commandName}`));
+
+      config.typingIndicator.duration = ms;
+      fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2));
+      return message.reply(getLang("durationSet", ms));
+    }
+
+    const enabled = config.typingIndicator.enable !== false;
+    const duration = config.typingIndicator.duration || 1000;
+    return message.reply(
+      getLang(
+        "status",
+        enabled ? "ON ✅" : "OFF 🚫",
+        duration,
+        `${prefix}${commandName} on/off/duration <ms>`
+      )
+    );
+  }
 };

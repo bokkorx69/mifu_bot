@@ -1,64 +1,68 @@
 const axios = require("axios");
-const fs = require("fs-extra");
-const path = require("path");
-
-const baseApiUrl = async () => {
-  const base = await axios.get("https://raw.githubusercontent.com/mahmudx7/HINATA/main/baseApiUrl.json");
-  return base.data.mahmud;
-};
 
 module.exports = {
   config: {
-    name: "anisr",
-    aliases: ["animesr", "anisearch"],
-    version: "1.7",
-    author: "MahMUD",
-    countDown: 7,
+    name: "anisearch",
+    aliases: ["anisr", "animesearch"],
+    version: "2.0",
+    author: "xalman",
+    countDown: 3,
     role: 0,
-    description: "Search and download anime videos",
-    category: "anime",
+    description: "Search and get Anime TikTok videos",
+    category: "ANIME & MEDIA",
     guide: "{pn} <anime name>"
   },
 
-  onStart: async function ({ api, message, args, event }) {
-    if (!args.length)
-      return message.reply("❀ | 𝑷𝒍𝒆𝒂𝒔𝒆 𝒆𝒏𝒕𝒆𝒓 𝒂𝒏 𝒂𝒏𝒊𝒎𝒆 𝒏𝒂𝒎𝒆.");
-
+  onStart: async function ({ api, event, message, args }) {
+    const { threadID, messageID } = event;
     const query = args.join(" ");
-    const filePath = path.join(__dirname, "cache", `anisr_${Date.now()}.mp4`);
+
+    if (!query)
+      return message.reply(
+        "❌ 𝐏𝐥𝐞𝐚𝐬𝐞 𝐩𝐫𝐨𝐯𝐢𝐝𝐞 𝐚𝐧 𝐚𝐧𝐢𝐦𝐞 𝐧𝐚𝐦𝐞 𝐭𝐨 𝐬𝐞𝐚𝐫𝐜𝐡."
+      );
+
+    api.setMessageReaction("⏳", messageID, () => {}, true);
+
+    const API_URL = `https://xalman-apis.vercel.app/api/anisearch?q=${encodeURIComponent(query)}`;
 
     try {
-      api.setMessageReaction("⏳", event.messageID, () => {}, true);
+      const res = await axios.get(API_URL, { timeout: 15000 });
+      const results = res.data.results;
 
-      const base = await baseApiUrl();
+      if (!results || results.length === 0) {
+        api.setMessageReaction("❌", messageID, () => {}, true);
 
-      const res = await axios({
-        url: `${base}/api/anisr?search=${encodeURIComponent(query)}`,
-        method: "GET",
-        responseType: "stream"
-      });
+        return message.reply(
+          `❌ 𝐍𝐨 𝐯𝐢𝐝𝐞𝐨𝐬 𝐟𝐨𝐮𝐧𝐝 𝐟𝐨𝐫 "${query}".`
+        );
+      }
 
-      const writer = fs.createWriteStream(filePath);
-      res.data.pipe(writer);
+      const video = results[0];
+      const stream = await global.utils.getStreamFromURL(video.video_url);
 
-      await new Promise((resolve, reject) => {
-        writer.on("finish", resolve);
-        writer.on("error", reject);
-      });
+      api.setMessageReaction("✅", messageID, () => {}, true);
 
-      await message.reply({
-        body: `╭─❍\n│ ✦ 𝑯𝒆𝒓𝒆'𝒔 𝒚𝒐𝒖𝒓 𝑨𝒏𝒊𝒎𝒆 𝑽𝒊𝒅𝒆𝒐 \n│ ✦ 𝑺𝒆𝒂𝒓𝒄𝒉: ${query}\n╰──────────`,
-        attachment: fs.createReadStream(filePath)
-      });
+      const msg =
+        ` 𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐀𝐧𝐢𝐦𝐞 𝐁𝐚𝐛𝐲 >𝟑 🎀`;
 
-      api.setMessageReaction("✅", event.messageID, () => {}, true);
+      return api.sendMessage(
+        {
+          body: msg,
+          attachment: stream
+        },
+        threadID,
+        messageID
+      );
 
-    } catch (err) {
-      api.setMessageReaction("❌", event.messageID, () => {}, true);
-      message.reply(`❀ | 𝑬𝒓𝒓𝒐𝒓: ${err.message}`);
-    } finally {
-      if (fs.existsSync(filePath))
-        fs.unlinkSync(filePath);
+    } catch (e) {
+      console.error(e);
+
+      api.setMessageReaction("❌", messageID, () => {}, true);
+
+      return message.reply(
+        "❌ 𝐄𝐫𝐫𝐨𝐫 𝐟𝐞𝐭𝐜𝐡𝐢𝐧𝐠 𝐯𝐢𝐝𝐞𝐨. 𝐏𝐥𝐞𝐚𝐬𝐞 𝐭𝐫𝐲 𝐚𝐠𝐚𝐢𝐧."
+      );
     }
   }
 };
