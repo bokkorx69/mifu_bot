@@ -63,7 +63,7 @@ module.exports = {
 
           api.setMessageReaction("✅", messageID, () => {}, true);
 
-          const msg = ` 𝗔𝗡𝗜𝗠𝗔𝗧𝗘𝗗 𝗩𝗜𝗗𝗘𝗢`;
+          const msg = `𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐀𝐧𝐢𝐦𝐚𝐭𝐞𝐝 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀`;
 
           return api.sendMessage(
             {

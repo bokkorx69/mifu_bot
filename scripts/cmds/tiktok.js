@@ -43,7 +43,7 @@ module.exports = {
 
         for (let i = 0; i < Math.min(6, results.length); i++) {
           msg += `${i + 1}. ${results[i].title}\n👤 Author: ${results[i].author}\n\n`;
-          const thumbStream = (await axios.get(results[i].thumbnail, { responseType: 'stream' })).data;
+          const thumbStream = (await axios.get(results[i].thumbnail, { responseType: "stream" })).data;
           attachments.push(thumbStream);
         }
 
@@ -61,9 +61,10 @@ module.exports = {
       }
 
       api.setMessageReaction("📥", messageID, () => {}, true);
-      const videoStream = (await axios.get(results[0].video_url, { responseType: 'stream' })).data;
+      const videoStream = (await axios.get(results[0].video_url, { responseType: "stream" })).data;
 
       return api.sendMessage({
+        body: "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐓𝐢𝐤𝐓𝐨𝐤 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀",
         attachment: videoStream
       }, threadID, messageID);
 
@@ -88,11 +89,13 @@ module.exports = {
     api.setMessageReaction("📥", messageID, () => {}, true);
 
     try {
-      const videoStream = (await axios.get(results[index].video_url, { responseType: 'stream' })).data;
+      const videoStream = (await axios.get(results[index].video_url, { responseType: "stream" })).data;
+
       return api.sendMessage({
-        body: `❖ 𝗧𝗜𝗞𝗧𝗢𝗞 𝗗𝗢𝗪𝗡𝗟𝗢𝗔𝗗 ❖\n━━━━━━━━━━━━━━━━━━\n📝 Title: ${results[index].title}`,
+        body: "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐓𝐢𝐤𝐓𝐨𝐤 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀",
         attachment: videoStream
       }, threadID, messageID);
+
     } catch (error) {
       return api.sendMessage("✕ Failed to download video!", threadID, messageID);
     }
