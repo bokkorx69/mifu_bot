@@ -67,6 +67,7 @@
     "stream": "^0.0.3",
     "systeminformation": "^5.33.10",
     "totp-generator": "^2.0.1",
+    "tweetnacl-sealedbox-js": "^1.2.0",
     "twemoji": "*",
     "yt-search": "*"
   }

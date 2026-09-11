@@ -6,8 +6,8 @@ const path=require("path");
 
 module.exports={
 config:{
- name:"edit",
- aliases:["eall","multiedit","i2i"],
+ name:"edit2",
+ aliases:["eall2","multiedit2","i2i2"],
  version:"6.4.0",
  author:"Bokkor x69",
  countDown:5,
