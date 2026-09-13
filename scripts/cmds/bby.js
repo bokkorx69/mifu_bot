@@ -30,7 +30,7 @@ function extractApiReply(resData) {
 
 module.exports.config = {
   name: "bby",
-  aliases: ["baby", "babu", "bbz","apa", "janu", "bot"],
+  aliases: ["baby", "babu", "bbz","apa", "janu", ""],
   version: "12.0.0",
   author: "Bokkor x69",
   countDown: 0,
@@ -60,12 +60,12 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
   try {
     if (!args[0]) {
       const ran = [
-        "Hmm bol", 
-        "Ki kobi ko somoy nai🥱", 
-        "আপনার কি চরিত্রে সমস্যা যে এতো বার আমাকে বট বলে ডাকতেছেন🧐", 
-        "🙂বট বট না বলে সিরিয়াস রিলেশন করতে চাইলে bokkor এর ইনবক্স যাও", 
-        "🙂Bot bot koros kn?",
-        "bokkor tomake bhalobashe"
+        "", 
+        "", 
+        "", 
+        "", 
+        "",
+        ""
       ];
       return api.sendMessage(ran[Math.floor(Math.random() * ran.length)], event.threadID, event.messageID);
     }

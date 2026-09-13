@@ -66,12 +66,10 @@
       "61592789681449",
       "61591153192665",
       "61592508066529",
-      "61556878913043"
+      "61560604104860"
     ],
     "notes": "if you enable this feature, only the ids in the whiteListIds list can use the bot",
-    "whiteListExpiry": {
-      "61556878913043": 1789311323544
-    }
+    "whiteListExpiry": {}
   },
   "whiteListModeThread": {
     "enable": true,
