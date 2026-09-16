@@ -14,10 +14,8 @@ const STREAM_API =
 const TIKTOK_STREAM_API =
   "https://core.apis-noob-x69.rf.gd/api/alldl2?url=";
 
-
-/* =========================================================
-   PLATFORM
-========================================================= */
+const NEW_API =
+  "https://core.apis-noob-x69.rf.gd/api/alldl3?url=";
 
 function getPlatform(url) {
   const u = url.toLowerCase();
@@ -76,11 +74,6 @@ function getPlatform(url) {
   return "𝐌𝐞𝐝𝐢𝐚";
 }
 
-
-/* =========================================================
-   TIKTOK CHECK
-========================================================= */
-
 function isTikTok(url) {
   const u = String(url || "").toLowerCase();
 
@@ -91,43 +84,22 @@ function isTikTok(url) {
   );
 }
 
-
-/* =========================================================
-   DOWNLOAD STREAM TO TEMP FILE
-========================================================= */
-
-async function saveStreamToFile(
-  stream,
-  tempFile
-) {
+async function saveStreamToFile(stream, tempFile) {
   await new Promise((resolve, reject) => {
-    const writer =
-      fs.createWriteStream(tempFile);
+    const writer = fs.createWriteStream(tempFile);
 
     let finished = false;
 
     const cleanupListeners = () => {
-      stream.removeListener(
-        "error",
-        onStreamError
-      );
-
-      writer.removeListener(
-        "error",
-        onWriterError
-      );
-
-      writer.removeListener(
-        "finish",
-        onFinish
-      );
+      stream.removeListener("error", onStreamError);
+      writer.removeListener("error", onWriterError);
+      writer.removeListener("finish", onFinish);
     };
 
     const onStreamError = (error) => {
       if (finished) return;
 
       finished = true;
-
       cleanupListeners();
 
       try {
@@ -141,7 +113,6 @@ async function saveStreamToFile(
       if (finished) return;
 
       finished = true;
-
       cleanupListeners();
 
       try {
@@ -155,58 +126,32 @@ async function saveStreamToFile(
       if (finished) return;
 
       finished = true;
-
       cleanupListeners();
 
       resolve();
     };
 
-    stream.on(
-      "error",
-      onStreamError
-    );
-
-    writer.on(
-      "error",
-      onWriterError
-    );
-
-    writer.on(
-      "finish",
-      onFinish
-    );
+    stream.on("error", onStreamError);
+    writer.on("error", onWriterError);
+    writer.on("finish", onFinish);
 
     stream.pipe(writer);
   });
 }
-
-
-/* =========================================================
-   REMOVE TEMP FILE
-========================================================= */
 
 function removeTempFile(file) {
   if (!file) return;
 
   try {
     if (fs.existsSync(file)) {
-      fs.unlink(
-        file,
-        () => {}
-      );
+      fs.unlink(file, () => {});
     }
   } catch (_) {}
 }
 
-
-/* =========================================================
-   CONFIG
-========================================================= */
-
 module.exports = {
 
   config: {
-
     name: "alldl",
 
     aliases: [
@@ -233,13 +178,7 @@ module.exports = {
       en:
         "{pn} [video_link]"
     }
-
   },
-
-
-  /* =======================================================
-     START
-  ======================================================= */
 
   onStart: async function ({
     api,
@@ -252,30 +191,17 @@ module.exports = {
       event.messageReply?.body?.trim() ||
       args.join(" ").trim();
 
-
-    /* =====================================================
-       URL CHECK
-    ===================================================== */
-
     if (!url) {
-
       return message.reply(
         "❌ 𝐏𝐥𝐞𝐚𝐬𝐞 𝐩𝐫𝐨𝐯𝐢𝐝𝐞 𝐚 𝐯𝐢𝐝𝐞𝐨 𝐥𝐢𝐧𝐤."
       );
-
     }
 
-
-    if (
-      !/^https?:\/\/.+/i.test(url)
-    ) {
-
+    if (!/^https?:\/\/.+/i.test(url)) {
       return message.reply(
         "❌ 𝐈𝐧𝐯𝐚𝐥𝐢𝐝 𝐔𝐑𝐋."
       );
-
     }
-
 
     const platform =
       getPlatform(url);
@@ -283,15 +209,9 @@ module.exports = {
     const tiktok =
       isTikTok(url);
 
-
     let tempFile = null;
 
-
     try {
-
-      /* =================================================
-         REACTION
-      ================================================= */
 
       api.setMessageReaction(
         "⏳",
@@ -300,11 +220,6 @@ module.exports = {
         true
       );
 
-
-      /* =================================================
-         TEMP FILE
-      ================================================= */
-
       tempFile = path.join(
         os.tmpdir(),
         `bokkor_${Date.now()}_${Math.random()
@@ -312,89 +227,23 @@ module.exports = {
           .slice(2)}.mp4`
       );
 
+      let newApiSuccess = false;
 
-      /* =================================================
-         TIKTOK
-         
-         /api/alldl2
+      /*
+       * First try alldl3 API
+       */
 
-         IMPORTANT:
-         alldl2 DIRECT VIDEO STREAM.
-         NO JSON.
-      ================================================= */
+      try {
 
-      if (tiktok) {
-
-        const streamURL =
-          TIKTOK_STREAM_API +
+        const newApiURL =
+          NEW_API +
           encodeURIComponent(url);
 
-
-        const videoStream =
+        const newApiResponse =
           await axios.get(
-            streamURL,
+            newApiURL,
             {
-              responseType:
-                "stream",
-
-              timeout: 0,
-
-              maxRedirects: 10,
-
-              headers: {
-                "User-Agent":
-                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
-
-                "Accept":
-                  "video/mp4,video/*,*/*"
-              }
-            }
-          );
-
-
-        if (
-          !videoStream.data
-        ) {
-
-          throw new Error(
-            "Empty TikTok video stream"
-          );
-
-        }
-
-
-        /* =============================================
-           SAVE DIRECT STREAM
-        ============================================= */
-
-        await saveStreamToFile(
-          videoStream.data,
-          tempFile
-        );
-
-      }
-
-
-      /* =================================================
-         OTHER PLATFORMS
-
-         /api/alldl
-
-         JSON -> VIDEO URL
-      ================================================= */
-
-      else {
-
-        /* =============================================
-           STEP 1: GET VIDEO URL
-        ============================================= */
-
-        const response =
-          await axios.get(
-            API +
-              encodeURIComponent(url),
-            {
-              timeout: 120000,
+              timeout: 30000,
 
               maxRedirects: 5,
 
@@ -408,114 +257,200 @@ module.exports = {
             }
           );
 
-
-        const videoURL =
-          response.data?.response;
-
-
-        if (!videoURL) {
-
-          throw new Error(
-            response.data?.error ||
-            "Video URL not found"
-          );
-
-        }
-
-
-        /* =============================================
-           STEP 2: STREAM API
-        ============================================= */
-
-        const streamURL =
-          STREAM_API +
-          encodeURIComponent(
-            videoURL
-          );
-
-
-        const videoStream =
-          await axios.get(
-            streamURL,
-            {
-              responseType:
-                "stream",
-
-              timeout: 0,
-
-              maxRedirects: 10,
-
-              headers: {
-                "User-Agent":
-                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
-
-                "Accept":
-                  "video/mp4,video/*,*/*"
-              }
-            }
-          );
-
+        const newData =
+          newApiResponse.data;
 
         if (
-          !videoStream.data
+          newData?.status === "success" &&
+          newData?.data
         ) {
 
-          throw new Error(
-            "Empty video stream"
-          );
+          const directVideoURL =
+            newData.data?.video?.url ||
+            newData.data?.video?.download_link ||
+            newData.data?.download_link ||
+            newData.data?.video_url ||
+            null;
 
+          if (directVideoURL) {
+
+            const videoStream =
+              await axios.get(
+                directVideoURL,
+                {
+                  responseType:
+                    "stream",
+
+                  timeout: 0,
+
+                  maxRedirects: 10,
+
+                  headers: {
+                    "User-Agent":
+                      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+
+                    "Accept":
+                      "video/mp4,video/*,*/*"
+                  }
+                }
+              );
+
+            if (videoStream.data) {
+
+              await saveStreamToFile(
+                videoStream.data,
+                tempFile
+              );
+
+              newApiSuccess = true;
+            }
+          }
         }
 
+      } catch (_) {
 
-        /* =============================================
-           SAVE STREAM
-        ============================================= */
-
-        await saveStreamToFile(
-          videoStream.data,
-          tempFile
-        );
-
+        newApiSuccess = false;
       }
 
+      /*
+       * If alldl3 fails,
+       * use old logic
+       */
 
-      /* =================================================
-         FILE CHECK
-      ================================================= */
+      if (!newApiSuccess) {
 
-      if (
-        !fs.existsSync(
-          tempFile
-        )
-      ) {
+        /*
+         * TikTok old API
+         */
 
+        if (tiktok) {
+
+          const streamURL =
+            TIKTOK_STREAM_API +
+            encodeURIComponent(url);
+
+          const videoStream =
+            await axios.get(
+              streamURL,
+              {
+                responseType:
+                  "stream",
+
+                timeout: 0,
+
+                maxRedirects: 10,
+
+                headers: {
+                  "User-Agent":
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+
+                  "Accept":
+                    "video/mp4,video/*,*/*"
+                }
+              }
+            );
+
+          if (!videoStream.data) {
+            throw new Error(
+              "Empty TikTok video stream"
+            );
+          }
+
+          await saveStreamToFile(
+            videoStream.data,
+            tempFile
+          );
+        }
+
+        /*
+         * Other platforms old API
+         */
+
+        else {
+
+          const response =
+            await axios.get(
+              API +
+                encodeURIComponent(url),
+              {
+                timeout: 120000,
+
+                maxRedirects: 5,
+
+                headers: {
+                  "User-Agent":
+                    "Mozilla/5.0",
+
+                  "Accept":
+                    "application/json, text/plain, */*"
+                }
+              }
+            );
+
+          const videoURL =
+            response.data?.response;
+
+          if (!videoURL) {
+            throw new Error(
+              response.data?.error ||
+              "Video URL not found"
+            );
+          }
+
+          const streamURL =
+            STREAM_API +
+            encodeURIComponent(
+              videoURL
+            );
+
+          const videoStream =
+            await axios.get(
+              streamURL,
+              {
+                responseType:
+                  "stream",
+
+                timeout: 0,
+
+                maxRedirects: 10,
+
+                headers: {
+                  "User-Agent":
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+
+                  "Accept":
+                    "video/mp4,video/*,*/*"
+                }
+              }
+            );
+
+          if (!videoStream.data) {
+            throw new Error(
+              "Empty video stream"
+            );
+          }
+
+          await saveStreamToFile(
+            videoStream.data,
+            tempFile
+          );
+        }
+      }
+
+      if (!fs.existsSync(tempFile)) {
         throw new Error(
           "Video file was not created"
         );
-
       }
 
-
       const fileStats =
-        fs.statSync(
-          tempFile
-        );
+        fs.statSync(tempFile);
 
-
-      if (
-        fileStats.size <= 0
-      ) {
-
+      if (fileStats.size <= 0) {
         throw new Error(
           "Downloaded video file is empty"
         );
-
       }
-
-
-      /* =================================================
-         SUCCESS REACTION
-      ================================================= */
 
       api.setMessageReaction(
         "✅",
@@ -524,14 +459,8 @@ module.exports = {
         true
       );
 
-
-      /* =================================================
-         SEND MP4
-      ================================================= */
-
       return api.sendMessage(
         {
-
           body:
             "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀\n\n" +
             `𝐏𝐥𝐚𝐭𝐟𝐨𝐫𝐦: ${platform}`,
@@ -540,57 +469,32 @@ module.exports = {
             fs.createReadStream(
               tempFile
             )
-
         },
 
         event.threadID,
 
         () => {
 
-          /* =========================================
-             AUTO DELETE TEMP/CACHE FILE
-          ========================================= */
-
           removeTempFile(
             tempFile
           );
 
           tempFile = null;
-
         },
 
         event.messageID
       );
 
-    }
+    } catch (error) {
 
-
-    /* =====================================================
-       ERROR
-    ===================================================== */
-
-    catch (error) {
-
-      /* ===============================================
-         NO CONSOLE OUTPUT
-      =============================================== */
-
-      if (
-        tempFile
-      ) {
+      if (tempFile) {
 
         removeTempFile(
           tempFile
         );
 
         tempFile = null;
-
       }
-
-
-      /* ===============================================
-         ERROR REACTION
-      =============================================== */
 
       api.setMessageReaction(
         "❌",
@@ -599,13 +503,9 @@ module.exports = {
         true
       );
 
-
       return message.reply(
         "❌ 𝐅𝐚𝐢𝐥𝐞𝐝 𝐭𝐨 𝐝𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐭𝐡𝐢𝐬 𝐯𝐢𝐝𝐞𝐨."
       );
-
     }
-
   }
-
 };
