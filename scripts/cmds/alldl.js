@@ -17,6 +17,7 @@ const TIKTOK_STREAM_API =
 const NEW_API =
   "https://core.apis-noob-x69.rf.gd/api/alldl3?url=";
 
+
 function getPlatform(url) {
   const u = url.toLowerCase();
 
@@ -74,6 +75,7 @@ function getPlatform(url) {
   return "𝐌𝐞𝐝𝐢𝐚";
 }
 
+
 function isTikTok(url) {
   const u = String(url || "").toLowerCase();
 
@@ -83,6 +85,7 @@ function isTikTok(url) {
     u.includes("vt.tiktok.com")
   );
 }
+
 
 async function saveStreamToFile(stream, tempFile) {
   await new Promise((resolve, reject) => {
@@ -139,6 +142,7 @@ async function saveStreamToFile(stream, tempFile) {
   });
 }
 
+
 function removeTempFile(file) {
   if (!file) return;
 
@@ -148,6 +152,7 @@ function removeTempFile(file) {
     }
   } catch (_) {}
 }
+
 
 module.exports = {
 
@@ -159,7 +164,7 @@ module.exports = {
       "download"
     ],
 
-    version: "4.3.0",
+    version: "4.4.0",
 
     author: "Bokkor x69",
 
@@ -180,6 +185,7 @@ module.exports = {
     }
   },
 
+
   onStart: async function ({
     api,
     args,
@@ -197,11 +203,13 @@ module.exports = {
       );
     }
 
+
     if (!/^https?:\/\/.+/i.test(url)) {
       return message.reply(
         "❌ 𝐈𝐧𝐯𝐚𝐥𝐢𝐝 𝐔𝐑𝐋."
       );
     }
+
 
     const platform =
       getPlatform(url);
@@ -210,6 +218,7 @@ module.exports = {
       isTikTok(url);
 
     let tempFile = null;
+
 
     try {
 
@@ -220,6 +229,7 @@ module.exports = {
         true
       );
 
+
       tempFile = path.join(
         os.tmpdir(),
         `bokkor_${Date.now()}_${Math.random()
@@ -227,10 +237,14 @@ module.exports = {
           .slice(2)}.mp4`
       );
 
+
       let newApiSuccess = false;
 
+
       /*
-       * First try alldl3 API
+       * ==========================================
+       * FIRST TRY: ALLDL3 API
+       * ==========================================
        */
 
       try {
@@ -238,6 +252,7 @@ module.exports = {
         const newApiURL =
           NEW_API +
           encodeURIComponent(url);
+
 
         const newApiResponse =
           await axios.get(
@@ -257,22 +272,69 @@ module.exports = {
             }
           );
 
+
         const newData =
           newApiResponse.data;
 
+
         if (
           newData?.status === "success" &&
-          newData?.data
+          newData?.response
         ) {
 
-          const directVideoURL =
-            newData.data?.video?.url ||
-            newData.data?.video?.download_link ||
-            newData.data?.download_link ||
-            newData.data?.video_url ||
-            null;
+          let directVideoURL =
+            String(newData.response);
 
-          if (directVideoURL) {
+
+          /*
+           * ALLDL3 response can be:
+           *
+           * [URL](URL)
+           *
+           * Extract actual URL
+           */
+
+          const markdownMatch =
+            directVideoURL.match(
+              /\]\((https?:\/\/[^)]+)\)/
+            );
+
+
+          if (markdownMatch?.[1]) {
+
+            directVideoURL =
+              markdownMatch[1];
+
+          }
+
+
+          /*
+           * Clean escaped characters
+           */
+
+          directVideoURL =
+            directVideoURL
+              .replace(/\\&/g, "&")
+              .replace(/\\_/g, "_")
+              .replace(/\\=/g, "=")
+              .replace(/&amp;/g, "&")
+              .trim();
+
+
+          /*
+           * Direct video URL check
+           */
+
+          if (
+            /^https?:\/\/.+/i.test(
+              directVideoURL
+            )
+          ) {
+
+
+            /*
+             * DIRECT STREAM
+             */
 
             const videoStream =
               await axios.get(
@@ -295,32 +357,50 @@ module.exports = {
                 }
               );
 
-            if (videoStream.data) {
+
+            if (
+              videoStream.data
+            ) {
 
               await saveStreamToFile(
                 videoStream.data,
                 tempFile
               );
 
-              newApiSuccess = true;
+
+              newApiSuccess =
+                true;
+
             }
+
           }
+
         }
 
       } catch (_) {
 
-        newApiSuccess = false;
+        newApiSuccess =
+          false;
+
       }
 
+
       /*
-       * If alldl3 fails,
-       * use old logic
+       * ==========================================
+       * IF ALLDL3 SUCCESS
+       * SEND DIRECT STREAM RESULT
+       *
+       * NO OTHER API WILL BE USED
+       * ==========================================
        */
 
       if (!newApiSuccess) {
 
+
         /*
-         * TikTok old API
+         * ========================================
+         * TIKTOK OLD API
+         * ========================================
          */
 
         if (tiktok) {
@@ -328,6 +408,7 @@ module.exports = {
           const streamURL =
             TIKTOK_STREAM_API +
             encodeURIComponent(url);
+
 
           const videoStream =
             await axios.get(
@@ -350,20 +431,30 @@ module.exports = {
               }
             );
 
-          if (!videoStream.data) {
+
+          if (
+            !videoStream.data
+          ) {
+
             throw new Error(
               "Empty TikTok video stream"
             );
+
           }
+
 
           await saveStreamToFile(
             videoStream.data,
             tempFile
           );
+
         }
 
+
         /*
-         * Other platforms old API
+         * ========================================
+         * OTHER PLATFORMS OLD API
+         * ========================================
          */
 
         else {
@@ -387,21 +478,27 @@ module.exports = {
               }
             );
 
+
           const videoURL =
             response.data?.response;
 
+
           if (!videoURL) {
+
             throw new Error(
               response.data?.error ||
               "Video URL not found"
             );
+
           }
+
 
           const streamURL =
             STREAM_API +
             encodeURIComponent(
               videoURL
             );
+
 
           const videoStream =
             await axios.get(
@@ -424,33 +521,65 @@ module.exports = {
               }
             );
 
-          if (!videoStream.data) {
+
+          if (
+            !videoStream.data
+          ) {
+
             throw new Error(
               "Empty video stream"
             );
+
           }
+
 
           await saveStreamToFile(
             videoStream.data,
             tempFile
           );
+
         }
+
       }
 
-      if (!fs.existsSync(tempFile)) {
+
+      /*
+       * ==========================================
+       * FINAL FILE CHECK
+       * ==========================================
+       */
+
+      if (
+        !fs.existsSync(tempFile)
+      ) {
+
         throw new Error(
           "Video file was not created"
         );
+
       }
+
 
       const fileStats =
         fs.statSync(tempFile);
 
-      if (fileStats.size <= 0) {
+
+      if (
+        fileStats.size <= 0
+      ) {
+
         throw new Error(
           "Downloaded video file is empty"
         );
+
       }
+
+
+      /*
+       * ==========================================
+       * SUCCESS
+       * ==========================================
+       */
 
       api.setMessageReaction(
         "✅",
@@ -459,11 +588,12 @@ module.exports = {
         true
       );
 
+
       return api.sendMessage(
         {
           body:
             "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀\n\n" +
-            `𝐏𝐥𝐚𝐭𝐟𝐨𝐫𝐦: ${platform}`,
+            `𝐏𝐥𝐚𝐭𝐟𝐨𝐫: ${platform}`,
 
           attachment:
             fs.createReadStream(
@@ -480,12 +610,21 @@ module.exports = {
           );
 
           tempFile = null;
+
         },
 
         event.messageID
       );
 
+
     } catch (error) {
+
+
+      /*
+       * ==========================================
+       * CLEANUP
+       * ==========================================
+       */
 
       if (tempFile) {
 
@@ -494,7 +633,9 @@ module.exports = {
         );
 
         tempFile = null;
+
       }
+
 
       api.setMessageReaction(
         "❌",
@@ -503,9 +644,13 @@ module.exports = {
         true
       );
 
+
       return message.reply(
         "❌ 𝐅𝐚𝐢𝐥𝐞𝐝 𝐭𝐨 𝐝𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐭𝐡𝐢𝐬 𝐯𝐢𝐝𝐞𝐨."
       );
+
     }
+
   }
+
 };
