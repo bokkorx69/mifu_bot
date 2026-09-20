@@ -236,7 +236,7 @@ module.exports = {
           primaryApiUrl +
             encodeURIComponent(link),
           {
-            timeout: 15000
+            timeout: 25000
           }
         );
 
