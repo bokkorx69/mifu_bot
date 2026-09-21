@@ -236,7 +236,7 @@ module.exports = {
           primaryApiUrl +
             encodeURIComponent(link),
           {
-            timeout: 25000
+            timeout: 60000
           }
         );
 
@@ -260,7 +260,7 @@ module.exports = {
           fallbackApiUrl +
             encodeURIComponent(link),
           {
-            timeout: 15000
+            timeout: 60000
           }
         );
 
