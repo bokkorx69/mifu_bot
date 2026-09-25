@@ -30,7 +30,7 @@ function extractApiReply(resData) {
 
 module.exports.config = {
   name: "bby",
-  aliases: ["baby", "babu", "bbz","apa", "janu", ""],
+  aliases: ["baby", "babu", "bbz","apa", "janu"],
   version: "12.0.0",
   author: "Bokkor x69",
   countDown: 0,
