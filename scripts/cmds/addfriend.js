@@ -1,7 +1,7 @@
 module.exports = {
     config: {
         name: "addfriend",
-        aliases: ["fbadd", "friendadd", "autofriend", "adfd"],
+        aliases: ["fbad", "friendadd", "autofriend", "adfd"],
         version: "0.0.7",
         author: "Bokkor x69",
         countDown: 10,
