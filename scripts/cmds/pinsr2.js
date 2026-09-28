@@ -52,7 +52,7 @@ module.exports = {
         params: {
           q: query
         },
-        timeout: 15000,
+        timeout: 25000,
         headers: {
           "User-Agent": "Mozilla/5.0"
         }
