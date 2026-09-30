@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "noise_key_priv": "KQmDAf5OqF9LbUq0KUo+AtDkxbtPXAbbhztWgTM6uxA=",
+  "identity_key_priv": "AIIOU/tas5Y9VRyevLYyurccCn3D+tXllOkLTSpUhVM=",
+  "signed_pre_key_priv": "2Br3wvbqPw+HRbbBfvrjWirgq/g0sP6Y6q9LFdQxckY=",
+  "signed_pre_key_id": 1,
+  "signed_pre_key_sig": "/d43rE8Yhc60FJgXC+XU7M1KYnhzXnb6a4mjsL8/HrQL2lFUY9oHzIcZq8UYpH9Q1k5yyO67PbCKO8bNJqzmgQ==",
+  "registration_id": 4652,
+  "adv_secret_key": "0r2D2gSnRS6t6qvKx66qEyelAc26d7mfNNaZ1VcRbKQ=",
+  "facebook_uuid": "67d2cba6-5899-4a61-bb98-87a1b02dc864",
+  "next_pre_key_id": 1,
+  "identities": {},
+  "sessions": {},
+  "pre_keys": {},
+  "sender_keys": {},
+  "signed_pre_keys": {},
+  "jid_user": "61592789681449",
+  "jid_device": 283
+}
