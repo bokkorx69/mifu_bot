@@ -4,6 +4,12 @@ const fs = require("fs");
 const primaryApiUrl =
   "https://core.apis-noob-x69.rf.gd/api/alldl3?url=";
 
+const directApiUrl =
+  "https://core.apis-noob-x69.rf.gd/api/alldl2?url=";
+
+const jsonApiUrl =
+  "https://core.apis-noob-x69.rf.gd/api/alldl?url=";
+
 const fallbackApiUrl =
   "https://noobs-api.top/dipto/alldl?url=";
 
@@ -11,7 +17,10 @@ const settingsPath =
   __dirname + "/autolink.json";
 
 if (!fs.existsSync(settingsPath)) {
-  fs.writeFileSync(settingsPath, JSON.stringify({}));
+  fs.writeFileSync(
+    settingsPath,
+    JSON.stringify({})
+  );
 }
 
 function extractMediaUrl(data) {
@@ -22,16 +31,18 @@ function extractMediaUrl(data) {
   }
 
   // Markdown format: [URL](URL)
-  const markdownMatch =
-    response.match(/\]\((https?:\/\/[^)]+)\)/i);
+  const markdownMatch = response.match(
+    /\]\((https?:\/\/[^)]+)\)/i
+  );
 
   if (markdownMatch) {
     return markdownMatch[1];
   }
 
   // Normal direct URL
-  const urlMatch =
-    response.match(/https?:\/\/[^\s\])>"']+/i);
+  const urlMatch = response.match(
+    /https?:\/\/[^\s\]"')]+/i
+  );
 
   return urlMatch ? urlMatch[0] : null;
 }
@@ -56,23 +67,35 @@ module.exports = {
     }
   },
 
-  onStart: async function ({ api, event, args }) {
+  onStart: async function ({
+    api,
+    event,
+    args
+  }) {
     let settings = {};
 
     try {
       settings = JSON.parse(
-        fs.readFileSync(settingsPath, "utf8")
+        fs.readFileSync(
+          settingsPath,
+          "utf8"
+        )
       );
     } catch {}
 
-    const action = args[0]?.toLowerCase();
+    const action =
+      args[0]?.toLowerCase();
 
     if (action === "on") {
       settings[event.threadID] = true;
 
       fs.writeFileSync(
         settingsPath,
-        JSON.stringify(settings, null, 2)
+        JSON.stringify(
+          settings,
+          null,
+          2
+        )
       );
 
       return api.sendMessage(
@@ -87,7 +110,11 @@ module.exports = {
 
       fs.writeFileSync(
         settingsPath,
-        JSON.stringify(settings, null, 2)
+        JSON.stringify(
+          settings,
+          null,
+          2
+        )
       );
 
       return api.sendMessage(
@@ -106,7 +133,10 @@ module.exports = {
     );
   },
 
-  onChat: async function ({ api, event }) {
+  onChat: async function ({
+    api,
+    event
+  }) {
     let videoPath = null;
 
     try {
@@ -116,13 +146,19 @@ module.exports = {
 
       try {
         settings = JSON.parse(
-          fs.readFileSync(settingsPath, "utf8")
+          fs.readFileSync(
+            settingsPath,
+            "utf8"
+          )
         );
       } catch {}
 
-      if (!settings[event.threadID]) return;
+      if (!settings[event.threadID]) {
+        return;
+      }
 
-      const link = event.body.trim();
+      const link =
+        event.body.trim();
 
       const supportedLinks = [
         "https://youtube.com/",
@@ -181,6 +217,7 @@ module.exports = {
 
         "https://kuaishou.com/",
         "https://www.kuaishou.com/",
+
         "https://kwai.com/",
         "https://www.kwai.com/",
 
@@ -215,100 +252,375 @@ module.exports = {
         __dirname + "/cache";
 
       if (!fs.existsSync(cacheDir)) {
-        fs.mkdirSync(cacheDir, {
-          recursive: true
-        });
+        fs.mkdirSync(
+          cacheDir,
+          {
+            recursive: true
+          }
+        );
       }
 
       videoPath =
         `${cacheDir}/${event.messageID}.mp4`;
 
-      let videoUrl = null;
+      /*
+       * =====================================
+       * FASTEST VALID API RESPONSE
+       * =====================================
+       *
+       * alldl3
+       * alldl2
+       * alldl
+       *
+       * যেটা আগে valid response দেবে
+       * সেটাই use হবে।
+       */
+
+      const encodedUrl =
+        encodeURIComponent(link);
+
+      const controllers = [];
+
+      const cancelOthers = (
+        winnerController
+      ) => {
+        for (
+          const controller
+          of controllers
+        ) {
+          if (
+            controller !==
+            winnerController
+          ) {
+            try {
+              controller.abort();
+            } catch {}
+          }
+        }
+      };
+
+      const apiPromises = [];
 
       /*
        * =====================================
-       * FIRST API
+       * ALLDL3
        * =====================================
        */
 
-      try {
-        const res = await axios.get(
-          primaryApiUrl +
-            encodeURIComponent(link),
-          {
-            timeout: 60000
-          }
+      {
+        const controller =
+          new AbortController();
+
+        controllers.push(
+          controller
         );
 
-        videoUrl = extractMediaUrl(res.data);
+        apiPromises.push(
+          axios.get(
+            primaryApiUrl +
+              encodedUrl,
+            {
+              timeout: 60000,
+              signal:
+                controller.signal
+            }
+          ).then(res => {
+            const mediaUrl =
+              extractMediaUrl(
+                res.data
+              );
 
-        if (!videoUrl) {
-          throw new Error(
-            "Primary API media URL not found"
-          );
-        }
+            if (!mediaUrl) {
+              throw new Error(
+                "ALLDL3 returned no media URL"
+              );
+            }
 
-      } catch (primaryError) {
-
-        /*
-         * =====================================
-         * FALLBACK API
-         * =====================================
-         */
-
-        const res = await axios.get(
-          fallbackApiUrl +
-            encodeURIComponent(link),
-          {
-            timeout: 60000
-          }
+            return {
+              type: "url",
+              url: mediaUrl,
+              controller
+            };
+          })
         );
-
-        videoUrl =
-          res.data?.result ||
-          null;
-
-        if (!videoUrl) {
-          throw new Error(
-            "All downloader APIs failed"
-          );
-        }
       }
 
       /*
        * =====================================
-       * DOWNLOAD
+       * ALLDL2
+       * DIRECT VIDEO STREAM
        * =====================================
        */
 
-      const media = await axios.get(
-        videoUrl,
-        {
-          responseType: "stream",
-          timeout: 60000,
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0"
-          }
+      {
+        const controller =
+          new AbortController();
+
+        controllers.push(
+          controller
+        );
+
+        apiPromises.push(
+          axios.get(
+            directApiUrl +
+              encodedUrl,
+            {
+              responseType:
+                "stream",
+              timeout: 60000,
+              signal:
+                controller.signal,
+
+              headers: {
+                "User-Agent":
+                  "Mozilla/5.0"
+              }
+            }
+          ).then(res => {
+
+            if (
+              !res.data ||
+              !res.headers
+            ) {
+              throw new Error(
+                "ALLDL2 returned invalid stream"
+              );
+            }
+
+            return {
+              type: "stream",
+              stream: res.data,
+              controller
+            };
+          })
+        );
+      }
+
+      /*
+       * =====================================
+       * ALLDL
+       * JSON RESPONSE
+       * =====================================
+       */
+
+      {
+        const controller =
+          new AbortController();
+
+        controllers.push(
+          controller
+        );
+
+        apiPromises.push(
+          axios.get(
+            jsonApiUrl +
+              encodedUrl,
+            {
+              timeout: 60000,
+              signal:
+                controller.signal
+            }
+          ).then(res => {
+
+            const mediaUrl =
+              extractMediaUrl(
+                res.data
+              );
+
+            if (!mediaUrl) {
+              throw new Error(
+                "ALLDL returned no media URL"
+              );
+            }
+
+            return {
+              type: "url",
+              url: mediaUrl,
+              controller
+            };
+          })
+        );
+      }
+
+      let winner;
+
+      /*
+       * First successful API wins
+       */
+
+      try {
+        winner =
+          await Promise.any(
+            apiPromises
+          );
+
+        /*
+         * Cancel remaining API requests
+         */
+
+        cancelOthers(
+          winner.controller
+        );
+
+      } catch (apiErrors) {
+
+        /*
+         * =====================================
+         * OLD FALLBACK FLOW
+         * =====================================
+         */
+
+        const fallbackController =
+          new AbortController();
+
+        controllers.push(
+          fallbackController
+        );
+
+        const res =
+          await axios.get(
+            fallbackApiUrl +
+              encodedUrl,
+            {
+              timeout: 60000,
+              signal:
+                fallbackController.signal
+            }
+          );
+
+        const fallbackUrl =
+          res.data?.result ||
+          extractMediaUrl(
+            res.data
+          );
+
+        if (!fallbackUrl) {
+          throw new Error(
+            "All downloader APIs failed"
+          );
         }
-      );
 
-      const writer =
-        fs.createWriteStream(videoPath);
+        winner = {
+          type: "url",
+          url: fallbackUrl,
+          controller:
+            fallbackController
+        };
+      }
 
-      media.data.pipe(writer);
-
-      await new Promise(
-        (resolve, reject) => {
-          writer.on("finish", resolve);
-          writer.on("error", reject);
-          media.data.on("error", reject);
-        }
-      );
+      /*
+       * =====================================
+       * HANDLE WINNER
+       * =====================================
+       */
 
       if (
-        !fs.existsSync(videoPath) ||
-        fs.statSync(videoPath).size === 0
+        winner.type ===
+        "stream"
+      ) {
+
+        /*
+         * ALLDL2 DIRECT STREAM
+         */
+
+        const writer =
+          fs.createWriteStream(
+            videoPath
+          );
+
+        winner.stream.pipe(
+          writer
+        );
+
+        await new Promise(
+          (
+            resolve,
+            reject
+          ) => {
+            writer.on(
+              "finish",
+              resolve
+            );
+
+            writer.on(
+              "error",
+              reject
+            );
+
+            winner.stream.on(
+              "error",
+              reject
+            );
+          }
+        );
+
+      } else {
+
+        /*
+         * ALLDL3 / ALLDL /
+         * FALLBACK DIRECT URL
+         */
+
+        const media =
+          await axios.get(
+            winner.url,
+            {
+              responseType:
+                "stream",
+              timeout: 60000,
+
+              headers: {
+                "User-Agent":
+                  "Mozilla/5.0"
+              }
+            }
+          );
+
+        const writer =
+          fs.createWriteStream(
+            videoPath
+          );
+
+        media.data.pipe(
+          writer
+        );
+
+        await new Promise(
+          (
+            resolve,
+            reject
+          ) => {
+            writer.on(
+              "finish",
+              resolve
+            );
+
+            writer.on(
+              "error",
+              reject
+            );
+
+            media.data.on(
+              "error",
+              reject
+            );
+          }
+        );
+      }
+
+      /*
+       * =====================================
+       * CHECK CACHE FILE
+       * =====================================
+       */
+
+      if (
+        !fs.existsSync(
+          videoPath
+        ) ||
+        fs.statSync(
+          videoPath
+        ).size === 0
       ) {
         throw new Error(
           "Downloaded media is empty"
@@ -317,7 +629,7 @@ module.exports = {
 
       /*
        * =====================================
-       * SEND
+       * SEND VIDEO
        * =====================================
        */
 
@@ -327,15 +639,29 @@ module.exports = {
             "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀",
 
           attachment:
-            fs.createReadStream(videoPath)
+            fs.createReadStream(
+              videoPath
+            )
         },
 
         event.threadID,
 
         () => {
+
+          /*
+           * AUTO DELETE CACHE
+           * AFTER SEND
+           */
+
           try {
-            if (fs.existsSync(videoPath)) {
-              fs.unlinkSync(videoPath);
+            if (
+              fs.existsSync(
+                videoPath
+              )
+            ) {
+              fs.unlinkSync(
+                videoPath
+              );
             }
           } catch {}
         },
@@ -352,12 +678,22 @@ module.exports = {
 
     } catch (err) {
 
+      /*
+       * =====================================
+       * AUTO DELETE CACHE ON ERROR
+       * =====================================
+       */
+
       try {
         if (
           videoPath &&
-          fs.existsSync(videoPath)
+          fs.existsSync(
+            videoPath
+          )
         ) {
-          fs.unlinkSync(videoPath);
+          fs.unlinkSync(
+            videoPath
+          );
         }
       } catch {}
 
@@ -372,6 +708,7 @@ module.exports = {
         "❌ 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐅𝐚𝐢𝐥𝐞𝐝\n\n" +
         "⚠️ " +
         err.message,
+
         event.threadID,
         event.messageID
       );
