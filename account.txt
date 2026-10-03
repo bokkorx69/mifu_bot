@@ -5,11 +5,11 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-03T03:03:01.178Z",
-    "lastAccessed": "2026-10-03T03:03:28.949Z",
-    "secure": true,
+    "creation": "2026-10-03T09:52:17.620Z",
+    "lastAccessed": "2026-10-03T09:52:34.036Z",
+    "secure": false,
     "httpOnly": false,
-    "expires": "2027-10-03T03:01:19.000Z"
+    "expires": "2027-10-03T09:23:45.000Z"
   },
   {
     "key": "datr",
@@ -17,34 +17,46 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-03T03:03:01.198Z",
-    "lastAccessed": "2026-10-03T03:03:28.949Z",
-    "secure": true,
-    "httpOnly": true,
+    "creation": "2026-10-03T09:52:17.636Z",
+    "lastAccessed": "2026-10-03T09:52:34.036Z",
+    "secure": false,
+    "httpOnly": false,
     "expires": "2027-07-24T06:05:25.000Z"
   },
   {
     "key": "fr",
-    "value": "1gPHoxdG2ZjUBvCM8.AWdH6m_6CcfZQGlLkEN39l59S3sFLLcPj_eROm1Lufzk1Vnl4us.BqwHAD..AAA.0.0.BqwHBq.AWeQnXdnjJMTQNgmKwUXwdLJLzM",
+    "value": "1b22utaVYfiqiudzI.AWfIjd7izSTSNy2x8_uH_6ErqJdBzvy6j4eZPd3lWeUAgqBiME4.BqwMml..AAA.0.0.BqwNBW.AWdHM-vCZ5-8LSX0VbwDvaNhN_I",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-03T03:03:01.200Z",
-    "lastAccessed": "2026-10-03T03:03:28.949Z",
+    "creation": "2026-10-03T09:52:17.637Z",
+    "lastAccessed": "2026-10-03T09:52:34.036Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-01-01T03:03:06.000Z"
+    "expires": "2027-01-01T09:52:22.000Z"
+  },
+  {
+    "key": "sb",
+    "value": "2vpYaG2r6TbBdHwflPie0tag",
+    "domain": "facebook.com",
+    "path": "/",
+    "hostOnly": false,
+    "creation": "2026-10-03T09:52:17.638Z",
+    "lastAccessed": "2026-10-03T09:52:34.036Z",
+    "secure": false,
+    "httpOnly": false,
+    "expires": "2027-11-07T09:23:41.000Z"
   },
   {
     "key": "xs",
-    "value": "12%3AKZJ6gpC-Nc79Dg%3A2%3A1790996478%3A-1%3A-1%3A%3AAcztpUzvb8AVOKBCSnWJe_9mGkiAivVdy7TmhynbnA",
+    "value": "33%3AJb7ojWiwjO_ZnA%3A2%3A1791019424%3A-1%3A-1%3A%3AAcxRFIj5u6eISNCiefgI00P_m-vn5gHzWXWdZkh8Dw",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-03T03:03:01.203Z",
-    "lastAccessed": "2026-10-03T03:03:28.949Z",
-    "secure": true,
-    "httpOnly": true,
-    "expires": "2027-10-03T03:01:19.000Z"
+    "creation": "2026-10-03T09:52:17.640Z",
+    "lastAccessed": "2026-10-03T09:52:34.036Z",
+    "secure": false,
+    "httpOnly": false,
+    "expires": "2027-10-03T09:23:45.000Z"
   }
 ]
