@@ -1,7 +1,7 @@
 [
 {
     "domain": ".facebook.com",
-    "expirationDate": 1822581211.563384,
+    "expirationDate": 1822645969.738795,
     "hostOnly": false,
     "httpOnly": false,
     "name": "c_user",
@@ -29,7 +29,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1791650012,
+    "expirationDate": 1791715057,
     "hostOnly": false,
     "httpOnly": false,
     "name": "dpr",
@@ -43,7 +43,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1798821211.563546,
+    "expirationDate": 1798886252.657139,
     "hostOnly": false,
     "httpOnly": true,
     "name": "fr",
@@ -52,7 +52,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "1bJEp9B0ZCDRCdRpH.AWfpiVhKQJxzwSCgcjCDhQ3ZuKo2ZcKBHIgegZzo1Im2dGQ1seI.BqwS5b..AAA.0.0.BqwS5b.AWeGN4hO2VbJ7jV8wlJDRkggizk",
+    "value": "1vNSbdF0yZ4muRSpx.AWdRXMhrW9nn3hFNhJvFwbJm58X5BGG5fBRCi2bT2e2xC14XwxU.BqwitR..AAA.0.0.Bqwixs.AWeXWten-B7hMFyKd5gi3snMuMs",
     "id": 4
 },
 {
@@ -79,7 +79,7 @@
     "secure": true,
     "session": true,
     "storeId": "0",
-    "value": "C%7B%22lm3%22%3A%22g.827684216859328%22%2C%22t3%22%3A%5B%7B%22o%22%3A0%2C%22i%22%3A%22g.4654179084907854%22%7D%2C%7B%22o%22%3A0%2C%22i%22%3A%22g.4695070590767611%22%7D%5D%2C%22utc3%22%3A1791045310043%2C%22v%22%3A1%7D",
+    "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1791110266998%2C%22v%22%3A1%7D",
     "id": 6
 },
 {
@@ -112,7 +112,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1825605208.428538,
+    "expirationDate": 1825669967.343858,
     "hostOnly": false,
     "httpOnly": true,
     "name": "sb",
@@ -126,7 +126,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1791650012,
+    "expirationDate": 1791715057,
     "hostOnly": false,
     "httpOnly": false,
     "name": "wd",
@@ -140,7 +140,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1822581211.563664,
+    "expirationDate": 1822645969.740112,
     "hostOnly": false,
     "httpOnly": true,
     "name": "xs",
@@ -149,7 +149,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "7%3ARP9cNglVh1T9Yg%3A2%3A1791045204%3A-1%3A-1%3A%3AAcyj535E0gJgSfut8vHp61BMuSxKjdSMKYQZ0YcFcA",
+    "value": "8%3APHifYPlMzAP50Q%3A2%3A1791109965%3A-1%3A-1%3A%3AAcz6wXqxEN0L7EoDLQyskNfzLXPwyjFT1QLKus2Hxg",
     "id": 11
 }
 ]
