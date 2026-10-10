@@ -152,9 +152,9 @@ module.exports = {
         )
       );
 
-      // API REQUEST
+      // API REQUEST (UPDATED API)
       const API_URL =
-        `https://core.apis-noob-x69.rf.gd/api/tiktok?username=${encodeURIComponent(userName)}`;
+        `https://shadowx-apis.onrender.com/api/tikinfo?username=${encodeURIComponent(userName)}`;
 
       const res = await axios.get(API_URL, {
         timeout: 20000,
@@ -176,8 +176,8 @@ module.exports = {
       // API RESPONSE VALIDATION
       if (
         !resData ||
-        !resData.status ||
-        !resData.profile
+        !resData.success ||
+        !resData.data
       ) {
         return message.reply(
           toQuizFont(
@@ -186,74 +186,86 @@ module.exports = {
         );
       }
 
-      const user = resData.profile;
-      const stats = user.stats || {};
-      const social = user.social || {};
+      // NEW API DATA MAPPING
+      const data = resData.data;
+      const basic = data.basic_info || {};
+      const details = data.profile_details || {};
+      const media = data.media || {};
+      const location = details.location || {};
+      const quickStats = resData.quick_stats || {};
+      const links = resData.links || {};
+
+      // PROFILE INFORMATION
+      const username = String(
+        basic.username || quickStats["👤 Username"] || userName
+      ).replace(/^@/, "");
+
+      const fullName =
+        basic.full_name ||
+        quickStats["📛 Name"] ||
+        "N/A";
+
+      const verified =
+        basic.is_verified ||
+        quickStats["✅ Verified"] ||
+        "N/A";
+
+      const followers =
+        details.followers_formatted ||
+        quickStats["📊 Followers"] ||
+        formatNum(details.followers_count);
+
+      const country =
+        location.country || "Unknown";
+
+      const city =
+        location.city || "Not specified";
 
       // CLEAN BIO
       const cleanBio =
-        user.bio && user.bio !== "-"
-          ? String(user.bio)
+        details.bio && details.bio !== "-"
+          ? String(details.bio)
               .replace(/\\n/g, "\n")
               .trim()
           : "N/A";
 
       // PROFILE URL
       const profileUrl =
-        user.username && user.username !== "-"
-          ? `https://www.tiktok.com/@${user.username}`
-          : "N/A";
+        basic.profile_url ||
+        links.profile_url ||
+        `https://www.tiktok.com/@${username}`;
 
       // REPLY TEXT
       const replyText = `
 ━━━━━━━━━━━━━ TIKTOK USER INFO ━━━━━━━━━
 
-❍ Name: ${user.nickname || "N/A"}
+❍ Name: ${fullName}
 
-❍ Username: @${user.username || "N/A"}
+❍ Username: @${username}
 
-❍ UID: ${user.userId || "N/A"}
+❍ TikTok ID: ${basic.tiktok_id || "N/A"}
 
-❍ Verified: ${yesNo(user.verified)}
+❍ Group ID: ${basic.group_id || "N/A"}
 
-❍ Private Account: ${yesNo(user.privateAccount)}
+❍ Verified: ${verified}
 
-❍ Account Type: ${user.creatorInfo || "N/A"}
+❍ Location: ${country}
 
-❍ Language: ${user.language || "N/A"}
+❍ City: ${city}
 
-❍ Region: ${user.region || "N/A"}
-
-❍ Created At: ${user.createdAt || "N/A"}
+❍ Community Status: ${details.community_status || "N/A"}
 
 ❍ Profile URL:
 ${profileUrl}
 
 ━━━━━━━━━━━━━ STATS INFO ━━━━━━━━━
 
-❍ Followers: ${formatNum(stats.followers)}
-
-❍ Following: ${formatNum(stats.following)}
-
-❍ Hearts: ${formatNum(stats.hearts)}
-
-❍ Videos: ${formatNum(stats.videos)}
-
-❍ Friends: ${formatNum(stats.friends)}
-
-━━━━━━━━━━━━━ SOCIAL INFO ━━━━━━━━━
-
-❍ Instagram: ${social.instagram || "N/A"}
-
-❍ Twitter: ${social.twitter || "N/A"}
-
-❍ YouTube: ${social.youtubeChannelId || "N/A"}
+❍ Followers: ${followers}
 
 ━━━━━━━━━━━━━ BIO INFO ━━━━━━━━━
 
 ${cleanBio}
 
-━━━━━━━━━
 
 Powered by
 
@@ -264,12 +276,13 @@ Powered by
       let attachmentStream = null;
 
       const avatarUrl =
-        user.avatar && user.avatar !== "-"
-          ? user.avatar
-          : null;
+        media.profile_picture ||
+        links.profile_picture ||
+        null;
 
       if (
         avatarUrl &&
+        avatarUrl !== "-" &&
         global.utils?.getStreamFromURL
       ) {
         try {

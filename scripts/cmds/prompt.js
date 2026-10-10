@@ -1,62 +1,79 @@
-const axios = require('axios');
+const axios = require("axios");
 
 module.exports = {
   config: {
     name: "prompt",
-    aliases: ["p", "img2prompt"],
-    version: "1.4",
-    author: "Bokkor x69",
+    aliases: ["imgprompt", "p"],
+    version: "4.0",
+    author: "xalman",
     countDown: 5,
     role: 0,
-    description: "Get detailed prompt from an image",
-    category: "utility",
-    guide: "{pn} (reply to an image) or {pn} <imageUrl>"
+    shortDescription: "Generate prompt from image",
+    longDescription: "Generate an AI prompt from a replied image",
+    category: "AI & IMAGE GENERATION",
+    guide: "{pn} (reply to an image)"
   },
 
-  onStart: async function ({ api, event, args, message }) {
-    let imageUrl;
+  onStart: async function ({ api, event }) {
+    const { threadID, messageID, type, messageReply } = event;
 
-    // ১. ছবির ওপর রিপ্লাই দেওয়া থাকলে
-    if (event.type === "message_reply") {
-      const attachment = event.messageReply.attachments[0];
-      if (attachment && ["photo", "sticker"].includes(attachment.type)) {
-        imageUrl = attachment.url;
-      } else {
-        return message.reply("❌ | Reply must be an image.");
-      }
-    } 
-    // ২. সরাসরি ইমেজের URL দেওয়া থাকলে
-    else if (args[0] && args[0].match(/https?:\/\/.+/g)) {
-      imageUrl = args[0];
+    if (type !== "message_reply" || !messageReply?.attachments?.length) {
+      return api.sendMessage(
+        "❌ Please reply to an image to generate a prompt.",
+        threadID,
+        messageID
+      );
     }
 
-    if (!imageUrl) {
-      return message.reply("❌ | Reply to an image or provide a valid image URL.");
+    const attachment = messageReply.attachments.find(
+      item => item?.type === "photo" && item?.url
+    );
+
+    if (!attachment) {
+      return api.sendMessage(
+        "❌ Please reply to a valid image.",
+        threadID,
+        messageID
+      );
     }
 
-    api.setMessageReaction("⏳", event.messageID, () => {}, true);
+    api.setMessageReaction("🔍", messageID, () => {}, true);
 
     try {
-      const res = await axios.get(`https://azadx69x.is-a.dev/api/prompt`, {
-        params: {
-          url: imageUrl
+      const response = await axios.get(
+        "https://xalman-apis.vercel.app/api/prompt",
+        {
+          params: { url: attachment.url },
+          timeout: 120000
         }
-      });
+      );
 
-      // নতুন রেসপন্স স্ট্রাকচার অনুযায়ী ভ্যালিডেশন
-      if (!res.data || !res.data.success || !res.data.data || !res.data.data.prompt) {
-        throw new Error("Failed to extract prompt from the image.");
+      const data = response?.data;
+
+      if (!data?.status || !data?.prompt) {
+        throw new Error(data?.error || data?.message || "Prompt not found");
       }
 
-      const generatedPrompt = res.data.data.prompt;
+      const prompt = String(data.prompt)
+        .replace(/\\n/g, " ")
+        .replace(/\r?\n|\r/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
-      api.setMessageReaction("✅", event.messageID, () => {}, true);
-      await message.reply(generatedPrompt);
+      api.setMessageReaction("✅", messageID, () => {}, true);
+
+      const msg = `${prompt}`;
+
+      return api.sendMessage(msg, threadID, messageID);
 
     } catch (error) {
-      console.error("PROMPT ERROR:", error);
-      api.setMessageReaction("❌", event.messageID, () => {}, true);
-      message.reply(`❌ | An error occurred: ${error.response?.data?.message || error.message}`);
+      console.error("Prompt Error:", error.message);
+      api.setMessageReaction("❌", messageID, () => {}, true);
+      return api.sendMessage(
+        "❌ Failed to analyze the image. Please try again.",
+        threadID,
+        messageID
+      );
     }
   }
 };
