@@ -1,50 +1,38 @@
 [
   {
-    "key": "c_user",
-    "value": "61592789681449",
-    "domain": "facebook.com",
-    "path": "/",
-    "hostOnly": false,
-    "creation": "2026-10-14T16:55:00.093Z",
-    "lastAccessed": "2026-10-14T16:55:05.074Z",
-    "secure": true,
-    "httpOnly": false,
-    "expires": "2027-10-14T16:55:06.000Z"
-  },
-  {
     "key": "datr",
     "value": "L9w0asUYbmfbNLV4rSqhoSNJ",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-14T16:55:00.150Z",
-    "lastAccessed": "2026-10-14T16:55:05.074Z",
-    "secure": true,
-    "httpOnly": true,
-    "expires": "2027-07-24T06:05:25.000Z"
+    "creation": "2026-10-14T18:11:45.557Z",
+    "lastAccessed": "2026-10-14T18:11:54.993Z",
+    "secure": false,
+    "httpOnly": false,
+    "expires": "2027-10-14T18:11:50.000Z"
   },
   {
     "key": "fr",
-    "value": "1cJHTGrJ30xzI4k8K.AWc6aBUTVSlNiD-w8JdKEtlue1sifv7zXFA6T0aycBDWFj0okO8.Bqz7Pq..AAA.0.0.Bqz7Pq.AWfcon1gpwNZq4tWHQ_eYTH2NFE",
+    "value": "1WRDngMarR8iTz79i.AWeEHwkB3jQjapkDIXBD9F4eLFXrdhOxLD_erucWE8IqnNk75Os.Bqz6Z9..AAA.0.0.Bqz8Xo.AWe0-YSs64VGhkiNkUzWtkpbMXU",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-14T16:55:00.157Z",
-    "lastAccessed": "2026-10-14T16:55:05.074Z",
+    "creation": "2026-10-14T18:11:45.558Z",
+    "lastAccessed": "2026-10-14T18:11:54.993Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-01-12T16:55:06.000Z"
+    "expires": "2027-01-12T18:11:52.000Z"
   },
   {
-    "key": "xs",
-    "value": "29%3AoIdBawp2OxW4kA%3A2%3A1791993463%3A-1%3A-1%3A%3AAcwNwFY5at8wvH4GsPHrtd6l-bB2rZb2VQ8G0KhLfQ",
+    "key": "sb",
+    "value": "4sXPauZhv0G2xi6m_jqRPMJy",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-14T16:55:00.158Z",
-    "lastAccessed": "2026-10-14T16:55:05.074Z",
+    "creation": "2026-10-14T18:11:46.010Z",
+    "lastAccessed": "2026-10-14T18:11:54.993Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-10-14T16:55:06.000Z"
+    "expires": "2027-11-18T18:11:46.000Z"
   }
 ]
