@@ -1,7 +1,7 @@
 [
 {
     "domain": ".facebook.com",
-    "expirationDate": 1823445631.066998,
+    "expirationDate": 1823529468.958067,
     "hostOnly": false,
     "httpOnly": false,
     "name": "c_user",
@@ -29,7 +29,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1792514433,
+    "expirationDate": 1792598272,
     "hostOnly": false,
     "httpOnly": false,
     "name": "dpr",
@@ -43,7 +43,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1799685631.067164,
+    "expirationDate": 1799769468.958258,
     "hostOnly": false,
     "httpOnly": true,
     "name": "fr",
@@ -52,7 +52,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "1RxKey4NYZDO99C2G.AWcIOz_GRohayaPjUfDbn0U9nL9L803jIDQseW9QoMYrQdK5oAg.Bqzl7-..AAA.0.0.Bqzl7-.AWcG-dteCaet0jpA8loukNiTEp4",
+    "value": "1WRDngMarR8iTz79i.AWdrmDY4Arl-O89Qy2NSjzZGVXsMDjc0sqUU-l5t4kSBlpHCc3Q.Bqz6Z9..AAA.0.0.Bqz6Z9.AWdyvdkkLzxvFzjPILKPUhKN4mA",
     "id": 4
 },
 {
@@ -79,7 +79,7 @@
     "secure": true,
     "session": true,
     "storeId": "0",
-    "value": "C%7B%22lm3%22%3A%22sc.1754733968973134%22%2C%22t3%22%3A%5B%5D%2C%22utc3%22%3A1791909818043%2C%22v%22%3A1%7D",
+    "value": "C%7B%22lm3%22%3A%22sc.1422101360014839%22%2C%22t3%22%3A%5B%7B%22o%22%3A0%2C%22i%22%3A%22g.4695070590767611%22%7D%2C%7B%22o%22%3A0%2C%22i%22%3A%22sc.1053876970746992%22%7D%2C%7B%22o%22%3A0%2C%22i%22%3A%22sc.1754733968973134%22%7D%5D%2C%22utc3%22%3A1791993980738%2C%22v%22%3A1%7D",
     "id": 6
 },
 {
@@ -112,7 +112,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1826469628.765581,
+    "expirationDate": 1826553465.319406,
     "hostOnly": false,
     "httpOnly": true,
     "name": "sb",
@@ -126,7 +126,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1792514433,
+    "expirationDate": 1792598272,
     "hostOnly": false,
     "httpOnly": false,
     "name": "wd",
@@ -140,7 +140,7 @@
 },
 {
     "domain": ".facebook.com",
-    "expirationDate": 1823445631.067283,
+    "expirationDate": 1823529468.958405,
     "hostOnly": false,
     "httpOnly": true,
     "name": "xs",
@@ -149,7 +149,7 @@
     "secure": true,
     "session": false,
     "storeId": "0",
-    "value": "8%3A1YNr4B3928PRPA%3A2%3A1791909626%3A-1%3A-1%3A%3AAcwqvX-zPAoN9hlUNeb7jNdlbQsoz-CzSwr1ZUl--Q",
+    "value": "29%3AoIdBawp2OxW4kA%3A2%3A1791993463%3A-1%3A-1%3A%3AAcxon86raOCU5TSTFyG_Ew5hTuzfbV9liPJB9ygqGw",
     "id": 11
 }
 ]
