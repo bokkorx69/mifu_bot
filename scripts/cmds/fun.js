@@ -34,7 +34,7 @@ module.exports = {
 
         if (type === "list") {
             try {
-                const res = await axios.get(`${baseUrl}/api/dig/list`);
+                const res = await axios.get(`${baseUrl}/api/fun/list`);
                 return api.sendMessage((res.data.types || []).join(","), threadID, messageID);
             } catch (err) {
                 return api.sendMessage("list error", threadID, messageID);
@@ -56,14 +56,14 @@ module.exports = {
         try {
             api.setMessageReaction("⏳", messageID, () => {}, true);
 
-            let url = `${baseUrl}/api/dig?type=${type}&user=${targetID}`;
+            let url = `${baseUrl}/api/fun?type=${type}&user=${targetID}`;
 
             let response;
             try {
                 response = await axios.get(url, { responseType: "arraybuffer" });
             } catch (err) {
                 if (err.response?.status === 400) {
-                    url = `${baseUrl}/api/dig?type=${type}&user=${senderID}&user2=${targetID}`;
+                    url = `${baseUrl}/api/fun?type=${type}&user=${senderID}&user2=${targetID}`;
                     response = await axios.get(url, { responseType: "arraybuffer" });
                 } else {
                     throw err;

@@ -47,6 +47,7 @@
     "moment": "*",
     "moment-timezone": "*",
     "mongoose": "*",
+    "net": "^1.0.2",
     "node-fetch": "2.7.0",
     "node-shazam": "^1.2.7",
     "ora": "5.4.1",

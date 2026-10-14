@@ -41,7 +41,7 @@ module.exports = {
       const base = await baseApiUrl();
 
       const res = await axios({
-        url: `${base}/api/dig?type=elephant&user=${uid}`,
+        url: `${base}/api/fun?type=elephant&user=${uid}`,
         method: "GET",
         responseType: "arraybuffer"
       });

@@ -1,128 +1,311 @@
 const axios = require("axios");
 const fs = require("fs-extra");
+const path = require("path");
 const { loadImage, createCanvas } = require("canvas");
+
+const BG_URL =
+  "https://i.postimg.cc/k4RS69d8/20230921-195836.png";
+
+const CACHE_DIR = path.join(__dirname, "cache");
+const BG_CACHE = path.join(CACHE_DIR, "bgc.png");
+
+// Download image with retries
+async function downloadImage(url, outputPath, retries = 3) {
+  let lastError;
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    const tempPath = `${outputPath}.${process.pid}.tmp`;
+
+    try {
+      const response = await axios.get(url, {
+        responseType: "arraybuffer",
+        timeout: 60000,
+        maxRedirects: 5,
+        headers: {
+          "User-Agent": "Mozilla/5.0"
+        }
+      });
+
+      await fs.outputFile(tempPath, Buffer.from(response.data));
+
+      // Validate image before saving
+      await loadImage(tempPath);
+
+      await fs.move(tempPath, outputPath, {
+        overwrite: true
+      });
+
+      return outputPath;
+    } catch (error) {
+      lastError = error;
+      await fs.remove(tempPath).catch(() => {});
+
+      console.error(
+        `[WISH] Download ${attempt}/${retries}:`,
+        error.message
+      );
+
+      if (attempt < retries) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      }
+    }
+  }
+
+  throw new Error(
+    `Image download failed: ${
+      lastError?.response?.status ||
+      lastError?.code ||
+      lastError?.message ||
+      "Unknown error"
+    }`
+  );
+}
+
+// BG downloads once and remains cached
+async function getBackground() {
+  await fs.ensureDir(CACHE_DIR);
+
+  if (await fs.pathExists(BG_CACHE)) {
+    try {
+      await loadImage(BG_CACHE);
+      return BG_CACHE;
+    } catch {
+      await fs.remove(BG_CACHE).catch(() => {});
+    }
+  }
+
+  await downloadImage(BG_URL, BG_CACHE);
+  return BG_CACHE;
+}
+
+// Text wrapping
+function wrapText(ctx, text, maxWidth) {
+  const words = String(text || "").split(/\s+/);
+  const lines = [];
+  let line = "";
+
+  for (const word of words) {
+    const testLine = line ? `${line} ${word}` : word;
+
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = testLine;
+    }
+  }
+
+  if (line) lines.push(line);
+
+  return lines;
+}
 
 module.exports = {
   config: {
     name: "wish",
-    version: "2.0",
-    author: "Shahadat Cᴏɴᴠᴇʀᴛ Bʏ MOHAMMAD AKASH",
+    version: "5.0.0",
+    author: "MOHAMMAD AKASH",
     role: 0,
-    shortDescription: "Beautiful happy birthday wish",
-    longDescription: "Generate a premium style birthday wish card with avatar",
+    shortDescription: "Birthday wish card",
+    longDescription: "Generate a birthday card using the user's profile avatar",
     category: "birthday",
     guide: {
       en: "{pn} @tag"
     }
   },
 
-  wrapText(ctx, text, maxWidth) {
-    return new Promise(resolve => {
-      if (ctx.measureText(text).width < maxWidth) return resolve([text]);
-      const words = text.split(" ");
-      const lines = [];
-      let line = "";
-
-      for (let word of words) {
-        const testLine = line + word + " ";
-        if (ctx.measureText(testLine).width > maxWidth) {
-          lines.push(line.trim());
-          line = word + " ";
-        } else line = testLine;
-      }
-      lines.push(line.trim());
-      resolve(lines);
-    });
-  },
-
   onStart: async function ({ api, event, usersData }) {
+    await fs.ensureDir(CACHE_DIR);
+
+    const jobID =
+      `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+    const avatarPath = path.join(
+      CACHE_DIR,
+      `avt_${jobID}.img`
+    );
+
+    const outputPath = path.join(
+      CACHE_DIR,
+      `wish_${jobID}.png`
+    );
+
+    let attachmentStream;
+
     try {
-      const bgPath = __dirname + "/cache/bgc.png";
-      const avtPath = __dirname + "/cache/avt.png";
+      // Identify target: replied user > mentioned user > sender
+      let targetID;
 
-      const mentionID = Object.keys(event.mentions)[0] || event.senderID;
+      if (
+        event.type === "message_reply" &&
+        event.messageReply?.senderID
+      ) {
+        targetID = String(event.messageReply.senderID);
+      } else {
+        const mentionIDs = Object.keys(event.mentions || {});
+        targetID = String(mentionIDs[0] || event.senderID);
+      }
 
-      const targetName = await usersData.getName(mentionID);
-      const senderName = await usersData.getName(event.senderID);
+      const targetName =
+        (await usersData.getName(targetID)) || "Friend";
 
-      // Background
-      const bgURL = "https://i.postimg.cc/k4RS69d8/20230921-195836.png";
+      const senderName =
+        (await usersData.getName(event.senderID)) || "Someone";
 
-      // Fetch avatar
-      const avtData = (
-        await axios.get(
-          `https://graph.facebook.com/${mentionID}/picture?width=720&height=720&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`,
-          { responseType: "arraybuffer" }
-        )
-      ).data;
-      fs.writeFileSync(avtPath, Buffer.from(avtData, "utf-8"));
+      // Get the actual avatar URL from the bot's user database
+      const avatarURL = await usersData.getAvatarUrl(targetID);
 
-      // Fetch bg
-      const bgData = (await axios.get(bgURL, { responseType: "arraybuffer" }))
-        .data;
-      fs.writeFileSync(bgPath, Buffer.from(bgData, "utf-8"));
+      if (!avatarURL) {
+        throw new Error("User profile avatar URL পাওয়া যায়নি");
+      }
 
-      // Canvas
+      // Get cached background
+      const bgPath = await getBackground();
+
+      // Download actual user avatar for this card
+      await downloadImage(avatarURL, avatarPath);
+
+      // Load images
       const bg = await loadImage(bgPath);
-      const avt = await loadImage(avtPath);
+      const avatar = await loadImage(avatarPath);
 
       const canvas = createCanvas(bg.width, bg.height);
       const ctx = canvas.getContext("2d");
 
+      // Background
       ctx.drawImage(bg, 0, 0, canvas.width, canvas.height);
 
-      // Avatar Circle
+      // Circular avatar
+      const avatarX = 70;
+      const avatarY = 270;
+      const avatarSize = 400;
+
       ctx.save();
       ctx.beginPath();
-      ctx.arc(270, 470, 200, 0, Math.PI * 2);
-      ctx.closePath();
+      ctx.arc(
+        avatarX + avatarSize / 2,
+        avatarY + avatarSize / 2,
+        avatarSize / 2,
+        0,
+        Math.PI * 2
+      );
       ctx.clip();
-      ctx.drawImage(avt, 70, 270, 400, 400);
+
+      const side = Math.min(avatar.width, avatar.height);
+      const cropX = (avatar.width - side) / 2;
+      const cropY = (avatar.height - side) / 2;
+
+      ctx.drawImage(
+        avatar,
+        cropX,
+        cropY,
+        side,
+        side,
+        avatarX,
+        avatarY,
+        avatarSize,
+        avatarSize
+      );
+
       ctx.restore();
 
-      // Name text
-      ctx.font = "bold 40px Arial";
+      // Name
+      ctx.save();
       ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 40px Arial";
       ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 5;
 
-      const nameLines = await this.wrapText(ctx, targetName, 900);
-      ctx.fillText(nameLines.join("\n"), 550, 420);
+      const nameLines = wrapText(
+        ctx,
+        targetName,
+        Math.max(100, canvas.width - 600)
+      );
 
-      const imageBuffer = canvas.toBuffer();
-      fs.writeFileSync(bgPath, imageBuffer);
+      nameLines.forEach((line, index) => {
+        ctx.fillText(line, 550, 420 + index * 52);
+      });
 
-      // Premium Birthday Message
+      ctx.restore();
+
+      // Save final card
+      await fs.writeFile(
+        outputPath,
+        canvas.toBuffer("image/png")
+      );
+
+      // Birthday caption
       const caption =
         `✨ Happy Birthday, ${targetName}! ✨\n\n` +
-        ` আজকের এই দিনটা তোমার জন্য অতি বিশেষ! 🌟\n` +
-        `কারণ আজ তোমার জন্মদিন — Happiness & Blessings এর দিন! \n\n` +
-        ` তোমার হাসি যেন সবসময় এমনই উজ্জ্বল থাকে,\n` +
-        ` স্বপ্নগুলো সত্যি হোক,\n` +
-        ` জীবনটা রঙে ভরে উঠুক ✨✨\n\n` +
-        ` Many Many Happy Returns Of The Day \n` +
-        `🕊️ আল্লাহ তোমার জন্য সুন্দর পথ সহজ করে দিন!\n\n` +
+        `আজকের এই দিনটা তোমার জন্য অতি বিশেষ! 🌟\n` +
+        `কারণ আজ তোমার জন্মদিন — Happiness & Blessings-এর দিন! 💖\n\n` +
+        `তোমার হাসি যেন সবসময় এমনই উজ্জ্বল থাকে,\n` +
+        `স্বপ্নগুলো সত্যি হোক,\n` +
+        `জীবনটা রঙে ভরে উঠুক আনন্দে! ✨✨\n\n` +
+        `🎉 Many Many Happy Returns Of The Day 🎉\n` +
+        `🕊️ আল্লাহ তোমার জীবনের প্রতিটি পথ সহজ করে দিন!\n\n` +
         `— Best Wishes From: ${senderName} 💙`;
 
+      // Send image and mention
+      attachmentStream = fs.createReadStream(outputPath);
+
+      await new Promise((resolve, reject) => {
+        let finished = false;
+
+        const done = (error, info) => {
+          if (finished) return;
+          finished = true;
+
+          if (error) reject(error);
+          else resolve(info);
+        };
+
+        attachmentStream.once("error", done);
+
+        api.sendMessage(
+          {
+            body: caption,
+            mentions: [
+              {
+                id: targetID,
+                tag: targetName
+              }
+            ],
+            attachment: attachmentStream
+          },
+          event.threadID,
+          (error, info) => done(error, info),
+          event.messageID
+        );
+      });
+
+    } catch (error) {
+      console.error("[WISH ERROR]", error.stack || error);
+
+      const reason = error.response?.status
+        ? `HTTP ${error.response.status}`
+        : error.message || "Unknown error";
+
       api.sendMessage(
-        {
-          body: caption,
-          mentions: [
-            {
-              id: mentionID,
-              tag: targetName
-            }
-          ],
-          attachment: fs.createReadStream(bgPath)
-        },
+        `❌ Birthday Wish তৈরি করা যায়নি।\nকারণ: ${reason}`,
         event.threadID,
-        () => {
-          fs.unlinkSync(bgPath);
-          fs.unlinkSync(avtPath);
-        }
+        undefined,
+        event.messageID
       );
-    } catch (e) {
-      console.error(e);
-      api.sendMessage("❌ Eʀʀᴏʀ Pʟᴇᴀsᴇ Tʀʏ Aɢᴀɪɴ ", event.threadID);
+
+    } finally {
+      if (attachmentStream && !attachmentStream.destroyed) {
+        attachmentStream.destroy();
+      }
+
+      // Delete temporary files only.
+      // Keep cache/bgc.png permanently.
+      await Promise.all([
+        fs.remove(avatarPath).catch(() => {}),
+        fs.remove(outputPath).catch(() => {})
+      ]);
     }
   }
 };

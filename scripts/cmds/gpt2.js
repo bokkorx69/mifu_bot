@@ -3,6 +3,7 @@ const axios = require("axios");
 module.exports = {
     config: {
         name: "g2",
+        aliases: ["gpt2", "chatgpt2"],
         version: "1.0",
         author: "Bokkor x69",
         countDown: 5,
