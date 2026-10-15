@@ -2,7 +2,7 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
-const ADMIN_ID = "61592789681449";
+const ADMIN_ID = "61558455297317";
 
 module.exports = {
     config: {
