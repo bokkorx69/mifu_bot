@@ -5,11 +5,11 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-15T08:31:52.177Z",
-    "lastAccessed": "2026-10-15T08:32:22.229Z",
+    "creation": "2026-10-15T16:12:50.828Z",
+    "lastAccessed": "2026-10-15T16:13:18.868Z",
     "secure": true,
     "httpOnly": false,
-    "expires": "2027-10-15T08:29:58.000Z"
+    "expires": "2027-10-15T16:11:58.000Z"
   },
   {
     "key": "datr",
@@ -17,34 +17,34 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-15T08:31:52.230Z",
-    "lastAccessed": "2026-10-15T08:32:22.229Z",
+    "creation": "2026-10-15T16:12:50.851Z",
+    "lastAccessed": "2026-10-15T16:13:18.868Z",
     "secure": true,
     "httpOnly": true,
     "expires": "2027-07-24T06:05:25.000Z"
   },
   {
     "key": "fr",
-    "value": "1pJNwv5MQSf4taqvE.AWefGLUgybOn_9O9z01mI9QSamRCDBv6jjBTeNa_JMvQaJVmMsY.Bq0I8H..AAA.0.0.Bq0I95.AWeayPUFOz7Iw_H3B9FWkG6b2Fk",
+    "value": "1cXXRk8Gz54vgqxuh.AWc4ZL5eDo_QiDy8fIdLsfkuRw56a6Iw7XFRSGWb1TJdTTi8isg.Bq0PtQ..AAA.0.0.Bq0PuF.AWcPPrHyUsHBsmUCfY8Z8j8Jp6w",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-15T08:31:52.233Z",
-    "lastAccessed": "2026-10-15T08:32:22.229Z",
+    "creation": "2026-10-15T16:12:50.852Z",
+    "lastAccessed": "2026-10-15T16:13:18.868Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-01-13T08:31:53.000Z"
+    "expires": "2027-01-13T16:12:53.000Z"
   },
   {
     "key": "xs",
-    "value": "23%3At9mC9Av7zvDSuQ%3A2%3A1792052993%3A-1%3A-1%3A%3AAcy7rkVHNFJEMZc-4ls2EN-PsACs2b5JuGX3vyKe3w",
+    "value": "7%3AAuJAW7yOsR1oxQ%3A2%3A1792080715%3A-1%3A-1%3A%3AAczOzMgLtfTJKNaLRa6eRgdE5m8oawojxRdf25xVKA",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-10-15T08:31:52.241Z",
-    "lastAccessed": "2026-10-15T08:32:22.229Z",
+    "creation": "2026-10-15T16:12:50.857Z",
+    "lastAccessed": "2026-10-15T16:13:18.868Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-10-15T08:29:58.000Z"
+    "expires": "2027-10-15T16:11:58.000Z"
   }
 ]
