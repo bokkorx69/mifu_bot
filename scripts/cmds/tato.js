@@ -36,7 +36,7 @@ module.exports = {
       );
 
     try {
-      const url = `${await baseApiUrl()}/api/dig?type=tatoo&user=${id2}`;
+      const url = `${await baseApiUrl()}/api/fun?type=tatoo&user=${id2}`;
       const img = await axios.get(url, { responseType: "arraybuffer" });
 
       const file = path.join(__dirname, `tatoo_${id2}.png`);

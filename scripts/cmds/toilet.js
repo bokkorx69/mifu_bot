@@ -27,7 +27,7 @@ module.exports = {
     }
 
     // মালিকের আইডি চেক
-    if (replyUser === "100068909067279") {
+    if (replyUser === "61558455297317") {
       return message.reply("You deserve this, not my owner! 😙");
     }
 

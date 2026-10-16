@@ -27,9 +27,7 @@
       "reward": 1000
     },
     "noti": {
-      "delayPerGroup": 300,
-      "maxConcurrent": 3,
-      "skipCurrentThread": false
+      "delayPerGroup": 1500
     }
   },
   "envEvents": {

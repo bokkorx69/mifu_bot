@@ -43,7 +43,7 @@ module.exports = {
 			api.setMessageReaction("⏳", messageID, () => {}, true);
 
 			const apiUrl = await baseApiUrl();
-			const url = `${apiUrl}/api/dig?type=tuntun&user=${id2}`;
+			const url = `${apiUrl}/api/fun?type=tuntun&user=${id2}`;
 
 			const response = await axios.get(url, {
 				responseType: "arraybuffer"

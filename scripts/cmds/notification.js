@@ -1,124 +1,185 @@
-const axios = require("axios");
-const fs = require("fs-extra");
-const path = require("path");
+const { getStreamsFromAttachment } = global.utils;
 
 const ADMIN_ID = "61558455297317";
 
 module.exports = {
     config: {
         name: "noti",
-        version: "2.0",
+        aliases: ["notification", "notify", "broadcast"],
+        version: "3.1.0",
         author: "Bokkor x69",
         countDown: 5,
         role: 0,
         description: {
-            en: "Send a notification to groups"
+            en: "Send notifications to available groups"
         },
         category: "admin",
         guide: {
             en: "{pn} <message>"
+        },
+        envConfig: {
+            delayPerGroup: 1500
         }
     },
 
-    onStart: async function ({ api, event, args, message }) {
-        const { senderID, messageReply } = event;
-
-        if (senderID !== ADMIN_ID) {
+    onStart: async function ({
+        api,
+        event,
+        args,
+        message,
+        threadsData
+    }) {
+        if (String(event.senderID) !== ADMIN_ID) {
             return message.reply(
-                "𝐎𝐧𝐥𝐲 𝐭𝐡𝐞 𝐚𝐝𝐦𝐢𝐧 𝐜𝐚𝐧 𝐮𝐬𝐞 𝐭𝐡𝐢𝐬 𝐜𝐨𝐦𝐦𝐚𝐧𝐝. 🎀"
+                "𝐎𝐧𝐥𝐲 𝐁𝐨𝐤𝐤𝐨𝐫 𝐱𝟔𝟗 𝐜𝐚𝐧 𝐮𝐬𝐞 𝐭𝐡𝐢𝐬 𝐜𝐨𝐦𝐦𝐚𝐧𝐝. 🎀"
             );
         }
 
         const text = args.join(" ").trim();
 
-        let attachmentStreams = [];
+        const attachments = [
+            ...(event.attachments || []),
+            ...(event.messageReply?.attachments || [])
+        ].filter(item =>
+            ["photo", "png", "animated_image", "video", "audio"]
+                .includes(item.type)
+        );
 
-        if (messageReply && messageReply.attachments) {
-            const attachments = messageReply.attachments;
-
-            for (const attachment of attachments) {
-                if (attachment.type === "photo" ||
-                    attachment.type === "video" ||
-                    attachment.type === "audio") {
-                    attachmentStreams.push(
-                        await global.utils.getStreamFromURL(
-                            attachment.url
-                        )
-                    );
-                }
-            }
-        }
-
-        if (!text && attachmentStreams.length === 0) {
+        if (!text && attachments.length === 0) {
             return message.reply(
-                "𝐁𝐚𝐛𝐲, 𝐩𝐥𝐞𝐚𝐬𝐞 𝐞𝐧𝐭𝐞𝐫 𝐚 𝐦𝐞𝐬𝐬𝐚𝐠𝐞. 🎀"
+                "𝐏𝐥𝐞𝐚𝐬𝐞 𝐞𝐧𝐭𝐞𝐫 𝐚 𝐦𝐞𝐬𝐬𝐚𝐠𝐞 𝐨𝐫 𝐫𝐞𝐩𝐥𝐲 𝐭𝐨 𝐚𝐧 𝐚𝐭𝐭𝐚𝐜𝐡𝐦𝐞𝐧𝐭. 🎀"
             );
-        }
-
-        const broadcast = {
-            body:
-                "🎀 𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐅𝐫𝐨𝐦 𝐀𝐝𝐦𝐢𝐧\n\n" +
-                "👤 𝐀𝐝𝐦𝐢𝐧: @Bokkor x69\n\n" +
-                (text || ""),
-            mentions: [
-                {
-                    tag: "@Bokkor x69",
-                    id: ADMIN_ID
-                }
-            ]
-        };
-
-        if (attachmentStreams.length > 0) {
-            broadcast.attachment = attachmentStreams;
         }
 
         try {
-            const threadList = await api.getThreadList(
-                100,
-                null,
-                ["INBOX"]
+            if (!threadsData ||
+                typeof threadsData.getAll !== "function") {
+                throw new Error(
+                    "threadsData.getAll() is not available."
+                );
+            }
+
+            const allThreads = await threadsData.getAll();
+
+            if (!Array.isArray(allThreads)) {
+                throw new Error("Invalid thread database response.");
+            }
+
+            const botID = String(api.getCurrentUserID());
+
+            const groups = allThreads.filter(thread =>
+                thread &&
+                thread.isGroup &&
+                String(thread.threadID) !== String(event.threadID) &&
+                Array.isArray(thread.members) &&
+                thread.members.some(member =>
+                    String(member.userID) === botID &&
+                    member.inGroup !== false
+                )
             );
 
-            const groups = threadList.filter(
-                thread =>
-                    thread.isGroup &&
-                    thread.threadID !== event.threadID
+            if (groups.length === 0) {
+                return message.reply(
+                    "𝐍𝐨 𝐚𝐯𝐚𝐢𝐥𝐚𝐛𝐥𝐞 𝐠𝐫𝐨𝐮𝐩𝐬 𝐰𝐞𝐫𝐞 𝐟𝐨𝐮𝐧𝐝. 💔"
+                );
+            }
+
+            const delayPerGroup = 1500;
+
+            const attachmentStreams = attachments.length
+                ? await getStreamsFromAttachment(attachments)
+                : [];
+
+            const body =
+                "𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐅𝐫𝐨𝐦 𝐀𝐝𝐦𝐢𝐧 🎀\n\n" +
+                "𝐀𝐝𝐦𝐢𝐧: Bokkor x69\n\n" +
+                text;
+
+            await message.reply(
+                "📢 𝐒𝐭𝐚𝐫𝐭𝐢𝐧𝐠 𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧...\n\n" +
+                "👥 𝐆𝐫𝐨𝐮𝐩𝐬: " + groups.length
             );
 
-            let sent = 0;
+            let success = 0;
             let failed = 0;
+            const errors = [];
 
             for (const group of groups) {
                 try {
+                    const payload = {
+                        body,
+                        mentions: [
+                            {
+                                tag: "@Bokkor x69",
+                                id: ADMIN_ID
+                            }
+                        ]
+                    };
+
+                    if (attachmentStreams.length > 0) {
+                        payload.attachment = attachmentStreams;
+                    }
+
                     await new Promise((resolve, reject) => {
                         api.sendMessage(
-                            { ...broadcast },
+                            payload,
                             group.threadID,
                             error => {
-                                if (error) reject(error);
-                                else resolve();
+                                if (error) {
+                                    reject(error);
+                                } else {
+                                    resolve();
+                                }
                             }
                         );
                     });
 
-                    sent++;
+                    success++;
                 } catch (error) {
                     failed++;
+
+                    errors.push({
+                        threadID: group.threadID,
+                        name: group.threadName || "Unknown Group",
+                        error:
+                            error.errorDescription ||
+                            error.message ||
+                            String(error)
+                    });
+
+                    console.error(
+                        "[NOTI] Failed:",
+                        group.threadID,
+                        error
+                    );
                 }
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, delayPerGroup)
+                );
             }
 
+            console.log("[NOTI] Summary:", {
+                total: groups.length,
+                success,
+                failed,
+                errors
+            });
+
             return message.reply(
-                "🎀 𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐒𝐞𝐧𝐭!\n\n" +
-                "✅ 𝐒𝐮𝐜𝐜𝐞𝐬𝐬: " + sent + "\n" +
+                "🎀 𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐂𝐨𝐦𝐩𝐥𝐞𝐭𝐞𝐝!\n\n" +
+                "📊 𝐓𝐨𝐭𝐚𝐥 𝐆𝐫𝐨𝐮𝐩𝐬: " + groups.length + "\n" +
+                "✅ 𝐒𝐮𝐜𝐜𝐞𝐬𝐬: " + success + "\n" +
                 "❌ 𝐅𝐚𝐢𝐥𝐞𝐝: " + failed
             );
         } catch (error) {
-            console.error("Notification Error:", error);
+            console.error("[NOTI] Fatal Error:", error);
 
             return message.reply(
-                "𝐒𝐨𝐫𝐫𝐲 𝐛𝐚𝐛𝐲, 𝐧𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐟𝐚𝐢𝐥𝐞𝐝. 💔"
+                "𝐍𝐨𝐭𝐢𝐟𝐢𝐜𝐚𝐭𝐢𝐨𝐧 𝐅𝐚𝐢𝐥𝐞𝐝. 💔\n\n" +
+                "𝐄𝐫𝐫𝐨𝐫: " +
+                String(error.message || error).slice(0, 400)
             );
         }
     }
 };
-
