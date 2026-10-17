@@ -44,5 +44,7 @@
     }
   },
   "commandUnload": [],
-  "commandEventUnload": []
+  "commandEventUnload": [
+    "welcome.js"
+  ]
 }
