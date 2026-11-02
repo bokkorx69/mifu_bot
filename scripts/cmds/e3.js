@@ -175,7 +175,7 @@ function extractImageUrl(event) {
 module.exports = {
   config: {
     name: "e3",
-    aliases: ["nkx"],
+    aliases: ["nkx" , "edit"],
     version: "2.2",
     author: "Neoaz 🐊",
     countDown: 10,
