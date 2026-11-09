@@ -468,7 +468,7 @@ module.exports = {
 			dashboard: "Dashboard",
 			global: "Global",
 			notAvailable: "N/A",
-			footer: "© Mueid Mursalin Rifat • SHADOWX-BOT",
+			footer: "© Bokkor x69 • MIFU-BOT",
 			switchInvalid: "⚠️ Invalid database type.\nUsage: database switch <{types}>\nNote: this build does not support the \"json\" engine.",
 			switchSameType: "ℹ️ The bot is already using \"{type}\".",
 			missingUriMongo: "❌ No MongoDB URI configured.\nSet database.uriMongodb in config.json (or MONGODB_URI env) first.",

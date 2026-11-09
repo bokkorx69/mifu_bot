@@ -2,7 +2,7 @@ const axios = require("axios");
 
 module.exports = {
   config: {
-    name: "2k",
+    name: "4k",
     version: "2.1",
     author: "bokkor x69",
     countDown: 10,

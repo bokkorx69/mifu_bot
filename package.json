@@ -21,6 +21,7 @@
     "adm-zip": "^0.6.0",
     "axios": "^1.15.2",
     "body-parser": "^2.2.2",
+    "bokkor-fca": "^2.1.0",
     "canvas": "*",
     "cheerio": "*",
     "child_process": "^1.0.2",

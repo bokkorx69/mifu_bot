@@ -14,7 +14,7 @@ const fs = defaultRequire("fs-extra");
 const toptp = defaultRequire("totp-generator");
 
 const config = require(`${process.cwd()}/config.json`);
-const login = require("shadowx-fca");
+const login = require("bokkor-fca");
 if (!global.GoatBot) global.GoatBot = {};
 const qr = new (defaultRequire("qrcode-reader"));
 const Canvas = defaultRequire("canvas");
