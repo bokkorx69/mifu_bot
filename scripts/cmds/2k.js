@@ -7,7 +7,7 @@ module.exports = {
     author: "bokkor x69",
     countDown: 10,
     role: 0,
-    description: "Enhance image up to 4K resolution",
+    description: "Enhance image up to 4K ",
     category: "tools",
     premium: true,
     guide: {
