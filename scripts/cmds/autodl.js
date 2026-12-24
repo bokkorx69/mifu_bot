@@ -1,5 +1,7 @@
+
 const axios = require("axios");
 const fs = require("fs");
+const { pipeline } = require("stream/promises");
 
 const primaryApiUrl =
   "https://core.apis-noob-x69.rf.gd/api/alldl3?url=";
@@ -12,6 +14,9 @@ const jsonApiUrl =
 
 const fallbackApiUrl =
   "https://noobs-api.top/dipto/alldl?url=";
+
+const firstApiUrl =
+  "https://www.noobs-api.pro.bd/m/alldl?url=";
 
 const settingsPath =
   __dirname + "/autolink.json";
@@ -30,7 +35,6 @@ function extractMediaUrl(data) {
     return null;
   }
 
-  // Markdown format: [URL](URL)
   const markdownMatch = response.match(
     /\]\((https?:\/\/[^)]+)\)/i
   );
@@ -39,7 +43,6 @@ function extractMediaUrl(data) {
     return markdownMatch[1];
   }
 
-  // Normal direct URL
   const urlMatch = response.match(
     /https?:\/\/[^\s\]"')]+/i
   );
@@ -51,7 +54,7 @@ module.exports = {
   config: {
     name: "autodl",
     aliases: ["autodownload", "autolink"],
-    version: "2.0.0",
+    version: "2.1.0",
     author: "404 & Bokkor x69",
     countDown: 0,
     role: 0,
@@ -157,8 +160,7 @@ module.exports = {
         return;
       }
 
-      const link =
-        event.body.trim();
+      const link = event.body.trim();
 
       const supportedLinks = [
         "https://youtube.com/",
@@ -265,346 +267,276 @@ module.exports = {
 
       /*
        * =====================================
-       * FASTEST VALID API RESPONSE
+       * SEQUENTIAL VALID API SYSTEM
        * =====================================
-       *
-       * alldl3
-       * alldl2
-       * alldl
-       *
-       * যেটা আগে valid response দেবে
-       * সেটাই use হবে।
        */
 
-      const encodedUrl =
-        encodeURIComponent(link);
+      const encodedUrl = encodeURIComponent(link);
 
-      const controllers = [];
+      const apiList = [
+        {
+          name: "NOOBS PRO",
+          type: "url",
+          url: firstApiUrl + encodedUrl
+        },
+        {
+          name: "ALLDL3",
+          type: "url",
+          url: primaryApiUrl + encodedUrl
+        },
+        {
+          name: "ALLDL2",
+          type: "stream",
+          url: directApiUrl + encodedUrl
+        },
+        {
+          name: "ALLDL",
+          type: "url",
+          url: jsonApiUrl + encodedUrl
+        },
+        {
+          name: "NOOBS",
+          type: "url",
+          url: fallbackApiUrl + encodedUrl
+        }
+      ];
 
-      const cancelOthers = (
-        winnerController
-      ) => {
-        for (
-          const controller
-          of controllers
+      let downloaded = false;
+      const apiErrors = [];
+
+      const isValidMediaResponse = (response) => {
+        if (
+          !response ||
+          response.status !== 200 ||
+          !response.data
         ) {
-          if (
-            controller !==
-            winnerController
-          ) {
-            try {
-              controller.abort();
-            } catch {}
-          }
+          return false;
+        }
+
+        const contentType =
+          String(
+            response.headers?.["content-type"] || ""
+          ).toLowerCase();
+
+        if (
+          contentType.includes("text/html") ||
+          contentType.includes("application/json") ||
+          contentType.includes("text/plain")
+        ) {
+          return false;
+        }
+
+        return true;
+      };
+
+      const downloadStream = async (
+        stream,
+        destination
+      ) => {
+        if (
+          !stream ||
+          typeof stream.pipe !== "function"
+        ) {
+          throw new Error("Invalid media stream");
+        }
+
+        await pipeline(
+          stream,
+          fs.createWriteStream(destination)
+        );
+
+        if (
+          !fs.existsSync(destination) ||
+          fs.statSync(destination).size === 0
+        ) {
+          throw new Error("Downloaded media is empty");
         }
       };
 
-      const apiPromises = [];
+      for (const currentApi of apiList) {
+        const tempPath = `${videoPath}.part`;
 
-      /*
-       * =====================================
-       * ALLDL3
-       * =====================================
-       */
-
-      {
-        const controller =
-          new AbortController();
-
-        controllers.push(
-          controller
-        );
-
-        apiPromises.push(
-          axios.get(
-            primaryApiUrl +
-              encodedUrl,
-            {
-              timeout: 60000,
-              signal:
-                controller.signal
-            }
-          ).then(res => {
-            const mediaUrl =
-              extractMediaUrl(
-                res.data
-              );
-
-            if (!mediaUrl) {
-              throw new Error(
-                "ALLDL3 returned no media URL"
-              );
+        try {
+          try {
+            if (fs.existsSync(tempPath)) {
+              fs.unlinkSync(tempPath);
             }
 
-            return {
-              type: "url",
-              url: mediaUrl,
-              controller
-            };
-          })
-        );
-      }
+            if (fs.existsSync(videoPath)) {
+              fs.unlinkSync(videoPath);
+            }
+          } catch {}
 
-      /*
-       * =====================================
-       * ALLDL2
-       * DIRECT VIDEO STREAM
-       * =====================================
-       */
+          if (currentApi.type === "stream") {
+            const res = await axios.get(
+              currentApi.url,
+              {
+                responseType: "stream",
+                timeout: 60000,
 
-      {
-        const controller =
-          new AbortController();
+                headers: {
+                  "User-Agent": "Mozilla/5.0"
+                },
 
-        controllers.push(
-          controller
-        );
-
-        apiPromises.push(
-          axios.get(
-            directApiUrl +
-              encodedUrl,
-            {
-              responseType:
-                "stream",
-              timeout: 60000,
-              signal:
-                controller.signal,
-
-              headers: {
-                "User-Agent":
-                  "Mozilla/5.0"
+                validateStatus: status =>
+                  status >= 200 && status < 300
               }
-            }
-          ).then(res => {
+            );
+
+            const contentType =
+              String(
+                res.headers?.["content-type"] || ""
+              ).toLowerCase();
 
             if (
               !res.data ||
-              !res.headers
+              contentType.includes("text/html") ||
+              contentType.includes("application/json") ||
+              contentType.includes("text/plain")
+            ) {
+              if (res.data?.destroy) {
+                res.data.destroy();
+              }
+
+              throw new Error(
+                "Invalid direct stream response"
+              );
+            }
+
+            await downloadStream(
+              res.data,
+              tempPath
+            );
+
+          } else {
+            const res = await axios.get(
+              currentApi.url,
+              {
+                timeout: 60000,
+
+                headers: {
+                  "User-Agent": "Mozilla/5.0"
+                }
+              }
+            );
+
+            if (
+              res.status !== 200 ||
+              !res.data
             ) {
               throw new Error(
-                "ALLDL2 returned invalid stream"
+                "Invalid API response"
               );
             }
 
-            return {
-              type: "stream",
-              stream: res.data,
-              controller
-            };
-          })
-        );
-      }
+            let mediaUrl = null;
 
-      /*
-       * =====================================
-       * ALLDL
-       * JSON RESPONSE
-       * =====================================
-       */
-
-      {
-        const controller =
-          new AbortController();
-
-        controllers.push(
-          controller
-        );
-
-        apiPromises.push(
-          axios.get(
-            jsonApiUrl +
-              encodedUrl,
-            {
-              timeout: 60000,
-              signal:
-                controller.signal
-            }
-          ).then(res => {
-
-            const mediaUrl =
-              extractMediaUrl(
-                res.data
-              );
-
-            if (!mediaUrl) {
-              throw new Error(
-                "ALLDL returned no media URL"
-              );
-            }
-
-            return {
-              type: "url",
-              url: mediaUrl,
-              controller
-            };
-          })
-        );
-      }
-
-      let winner;
-
-      /*
-       * First successful API wins
-       */
-
-      try {
-        winner =
-          await Promise.any(
-            apiPromises
-          );
-
-        /*
-         * Cancel remaining API requests
-         */
-
-        cancelOthers(
-          winner.controller
-        );
-
-      } catch (apiErrors) {
-
-        /*
-         * =====================================
-         * OLD FALLBACK FLOW
-         * =====================================
-         */
-
-        const fallbackController =
-          new AbortController();
-
-        controllers.push(
-          fallbackController
-        );
-
-        const res =
-          await axios.get(
-            fallbackApiUrl +
-              encodedUrl,
-            {
-              timeout: 60000,
-              signal:
-                fallbackController.signal
-            }
-          );
-
-        const fallbackUrl =
-          res.data?.result ||
-          extractMediaUrl(
-            res.data
-          );
-
-        if (!fallbackUrl) {
-          throw new Error(
-            "All downloader APIs failed"
-          );
-        }
-
-        winner = {
-          type: "url",
-          url: fallbackUrl,
-          controller:
-            fallbackController
-        };
-      }
-
-      /*
-       * =====================================
-       * HANDLE WINNER
-       * =====================================
-       */
-
-      if (
-        winner.type ===
-        "stream"
-      ) {
-
-        /*
-         * ALLDL2 DIRECT STREAM
-         */
-
-        const writer =
-          fs.createWriteStream(
-            videoPath
-          );
-
-        winner.stream.pipe(
-          writer
-        );
-
-        await new Promise(
-          (
-            resolve,
-            reject
-          ) => {
-            writer.on(
-              "finish",
-              resolve
-            );
-
-            writer.on(
-              "error",
-              reject
-            );
-
-            winner.stream.on(
-              "error",
-              reject
-            );
-          }
-        );
-
-      } else {
-
-        /*
-         * ALLDL3 / ALLDL /
-         * FALLBACK DIRECT URL
-         */
-
-        const media =
-          await axios.get(
-            winner.url,
-            {
-              responseType:
-                "stream",
-              timeout: 60000,
-
-              headers: {
-                "User-Agent":
-                  "Mozilla/5.0"
+            if (
+              currentApi.name === "NOOBS PRO"
+            ) {
+              if (res.data?.status !== true) {
+                throw new Error(
+                  "API status is not true"
+                );
               }
-            }
-          );
 
-        const writer =
-          fs.createWriteStream(
+              mediaUrl =
+                res.data?.hd ||
+                res.data?.url ||
+                res.data?.downloads?.find(
+                  item =>
+                    String(
+                      item?.quality || ""
+                    ).toUpperCase() === "HD" &&
+                    item?.url
+                )?.url ||
+                res.data?.downloads?.find(
+                  item => item?.url
+                )?.url;
+
+            } else if (
+              currentApi.name === "NOOBS"
+            ) {
+              mediaUrl =
+                res.data?.result ||
+                extractMediaUrl(res.data);
+
+            } else {
+              mediaUrl =
+                extractMediaUrl(res.data);
+            }
+
+            if (
+              typeof mediaUrl !== "string" ||
+              !/^https?:\/\//i.test(mediaUrl)
+            ) {
+              throw new Error(
+                "No valid media URL found"
+              );
+            }
+
+            const media = await axios.get(
+              mediaUrl,
+              {
+                responseType: "stream",
+                timeout: 60000,
+
+                headers: {
+                  "User-Agent": "Mozilla/5.0"
+                },
+
+                validateStatus: status =>
+                  status >= 200 && status < 300
+              }
+            );
+
+            if (!isValidMediaResponse(media)) {
+              if (media.data?.destroy) {
+                media.data.destroy();
+              }
+
+              throw new Error(
+                "Invalid media URL response"
+              );
+            }
+
+            await downloadStream(
+              media.data,
+              tempPath
+            );
+          }
+
+          fs.renameSync(
+            tempPath,
             videoPath
           );
 
-        media.data.pipe(
-          writer
-        );
+          downloaded = true;
+          break;
 
-        await new Promise(
-          (
-            resolve,
-            reject
-          ) => {
-            writer.on(
-              "finish",
-              resolve
-            );
+        } catch (apiError) {
+          apiErrors.push(
+            `${currentApi.name}: ${apiError.message}`
+          );
 
-            writer.on(
-              "error",
-              reject
-            );
+          try {
+            if (fs.existsSync(tempPath)) {
+              fs.unlinkSync(tempPath);
+            }
 
-            media.data.on(
-              "error",
-              reject
-            );
-          }
+            if (fs.existsSync(videoPath)) {
+              fs.unlinkSync(videoPath);
+            }
+          } catch {}
+
+          continue;
+        }
+      }
+
+      if (!downloaded) {
+        throw new Error(
+          "All downloader APIs failed:\n" +
+          apiErrors.join("\n")
         );
       }
 
@@ -615,12 +547,8 @@ module.exports = {
        */
 
       if (
-        !fs.existsSync(
-          videoPath
-        ) ||
-        fs.statSync(
-          videoPath
-        ).size === 0
+        !fs.existsSync(videoPath) ||
+        fs.statSync(videoPath).size === 0
       ) {
         throw new Error(
           "Downloaded media is empty"
@@ -639,29 +567,15 @@ module.exports = {
             "𝐇𝐞𝐫𝐞 𝐘𝐨𝐮𝐫 𝐕𝐢𝐝𝐞𝐨 𝐁𝐚𝐛𝐲 >𝟑 🎀",
 
           attachment:
-            fs.createReadStream(
-              videoPath
-            )
+            fs.createReadStream(videoPath)
         },
 
         event.threadID,
 
         () => {
-
-          /*
-           * AUTO DELETE CACHE
-           * AFTER SEND
-           */
-
           try {
-            if (
-              fs.existsSync(
-                videoPath
-              )
-            ) {
-              fs.unlinkSync(
-                videoPath
-              );
+            if (fs.existsSync(videoPath)) {
+              fs.unlinkSync(videoPath);
             }
           } catch {}
         },
@@ -678,22 +592,19 @@ module.exports = {
 
     } catch (err) {
 
-      /*
-       * =====================================
-       * AUTO DELETE CACHE ON ERROR
-       * =====================================
-       */
-
       try {
         if (
           videoPath &&
-          fs.existsSync(
-            videoPath
-          )
+          fs.existsSync(videoPath)
         ) {
-          fs.unlinkSync(
-            videoPath
-          );
+          fs.unlinkSync(videoPath);
+        }
+
+        if (
+          videoPath &&
+          fs.existsSync(`${videoPath}.part`)
+        ) {
+          fs.unlinkSync(`${videoPath}.part`);
         }
       } catch {}
 

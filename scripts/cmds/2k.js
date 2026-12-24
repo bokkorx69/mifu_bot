@@ -3,11 +3,11 @@ const axios = require("axios");
 module.exports = {
   config: {
     name: "4k",
-    version: "2.1",
+    version: "2.3",
     author: "bokkor x69",
     countDown: 10,
     role: 0,
-    description: "Enhance image up to 4K ",
+    description: "Enhance image up to 4K",
     category: "tools",
     premium: true,
     guide: {
@@ -21,21 +21,12 @@ module.exports = {
     let wait = null;
 
     try {
-      // ==========================================
       // GET IMAGE FROM REPLY
-      // ==========================================
-
-      if (
-        event.messageReply?.attachments?.[0]?.type === "photo"
-      ) {
-        imgUrl =
-          event.messageReply.attachments[0].url;
+      if (event.messageReply?.attachments?.[0]?.type === "photo") {
+        imgUrl = event.messageReply.attachments[0].url;
       }
 
-      // ==========================================
       // GET IMAGE FROM URL
-      // ==========================================
-
       else if (args.length > 0) {
         imgUrl = args.join(" ").trim();
       }
@@ -46,10 +37,7 @@ module.exports = {
         );
       }
 
-      // ==========================================
       // PROCESSING
-      // ==========================================
-
       api.setMessageReaction(
         "⏳",
         event.messageID,
@@ -62,66 +50,31 @@ module.exports = {
         event.threadID
       );
 
-      // ==========================================
-      // MAIN DOMAIN API
-      // ==========================================
+      // DIRECT IMAGE API
+      const apiUrl = "https://www.noobs-api.pro.bd/photoai";
 
-      const BASE_API_URL =
-        "https://core.apis-noob-x69.rf.gd/api/enhance/url";
-
-      const apiUrl =
-        `${BASE_API_URL}?url=${encodeURIComponent(imgUrl)}` +
-        `&scale=4` +
-        `&brightness=1` +
-        `&saturation=1.05` +
-        `&format=png`;
-
-      // ==========================================
-      // CALL API
-      // ==========================================
-
-      const apiRes = await axios.get(apiUrl, {
+      const imageResponse = await axios.get(apiUrl, {
+        params: {
+          imageUrl: imgUrl
+        },
+        responseType: "stream",
         timeout: 120000
       });
 
-      const data = apiRes.data;
+      // VALIDATE IMAGE RESPONSE
+      const contentType =
+        imageResponse.headers["content-type"] || "";
 
-      if (
-        data?.status !== true ||
-        !data?.data?.enhancedUrl
-      ) {
-        throw new Error(
-          data?.error ||
-          data?.details ||
-          "Image enhancement failed"
-        );
+      if (!contentType.startsWith("image/")) {
+        throw new Error("API did not return a valid image.");
       }
 
-      const enhancedUrl =
-        data.data.enhancedUrl;
+      // PROCESS TIME
+      const processTime = (
+        (Date.now() - startTime) / 1000
+      ).toFixed(2);
 
-      // ==========================================
-      // DOWNLOAD RESULT
-      // ==========================================
-
-      const imageResponse = await axios.get(
-        enhancedUrl,
-        {
-          responseType: "stream",
-          timeout: 60000
-        }
-      );
-
-      const processTime =
-        (
-          (Date.now() - startTime) /
-          1000
-        ).toFixed(2);
-
-      // ==========================================
       // SUCCESS
-      // ==========================================
-
       api.setMessageReaction(
         "✅",
         event.messageID,
@@ -135,10 +88,7 @@ module.exports = {
 
       return api.sendMessage(
         {
-          body:
-            `✅ Image enhanced successfully in ${processTime} seconds!\n\n` +
-            ``,
-
+          body: `✅ Image enhanced successfully in ${processTime} seconds!`,
           attachment: imageResponse.data
         },
         event.threadID,
@@ -147,7 +97,7 @@ module.exports = {
 
     } catch (err) {
       console.error(
-        "[2K ERROR]",
+        "[4K ERROR]",
         err.response?.data || err.message
       );
 
@@ -169,8 +119,7 @@ module.exports = {
         "Unknown error";
 
       return message.reply(
-        `❌ Image enhancement failed 😞\n\n` +
-        `Error: ${error}`
+        `❌ Image enhancement failed 😞\n\nError: ${error}`
       );
     }
   }

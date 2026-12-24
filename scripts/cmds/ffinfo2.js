@@ -1,9 +1,8 @@
+
 const axios = require("axios");
 const mongoose = require("mongoose");
 
 const { Schema, model } = mongoose;
-
-const nix = "https://raw.githubusercontent.com/aryannix/stuffs/master/raw/apis.json";
 
 const vipSchema = new Schema({
   uid: { type: String, required: true },
@@ -13,35 +12,28 @@ const vipSchema = new Schema({
 
 const VIP = mongoose.models.VIP || model("VIP", vipSchema);
 
+const API = "https://www.noobs-api.pro.bd/ff/info";
+
 function toQuizFont(text) {
   const map = {
-    A: "𝐀", B: "𝐁", C: "𝐂", D: "𝐃", E: "𝐄", F: "𝐅", G: "𝐆", H: "𝐇", I: "𝐈", J: "𝐉", K: "𝐊", L: "𝐋", M: "𝐌",
-    N: "𝐍", O: "𝐎", P: "𝐏", Q: "𝐐", R: "𝐑", S: "𝐒", T: "𝐓", U: "𝐔", V: "𝐕", W: "𝐖", X: "𝐗", Y: "𝐘", Z: "𝐙",
-
-    a: "𝐚", b: "𝐛", c: "𝐜", d: "𝐝", e: "𝐞", f: "𝐟", g: "𝐠", h: "𝐡", i: "𝐢", j: "𝐣", k: "𝐤", l: "𝐥", m: "𝐦",
-    n: "𝐧", o: "𝐨", p: "𝐩", q: "𝐪", r: "𝐫", s: "𝐬", t: "𝐭", u: "𝐮", v: "𝐯", w: "𝐰", x: "𝐱", y: "𝐲", z: "𝐳",
-
-    "0": "𝟎", "1": "𝟏", "2": "𝟐", "3": "𝟑", "4": "𝟒",
-    "5": "𝟓", "6": "𝟔", "7": "𝟕", "8": "𝟖", "9": "𝟗",
-
-    " ": " ",
-    ".": ".",
-    ",": ",",
-    "!": "!",
-    "?": "?",
-    ":": ":",
-    "-": "-",
-    "\n": "\n",
-    "(": "(",
-    ")": ")",
-    "'": "'"
+    A:"𝐀",B:"𝐁",C:"𝐂",D:"𝐃",E:"𝐄",F:"𝐅",G:"𝐆",H:"𝐇",I:"𝐈",J:"𝐉",K:"𝐊",L:"𝐋",M:"𝐌",
+    N:"𝐍",O:"𝐎",P:"𝐏",Q:"𝐐",R:"𝐑",S:"𝐒",T:"𝐓",U:"𝐔",V:"𝐕",W:"𝐖",X:"𝐗",Y:"𝐘",Z:"𝐙",
+    a:"𝐚",b:"𝐛",c:"𝐜",d:"𝐝",e:"𝐞",f:"𝐟",g:"𝐠",h:"𝐡",i:"𝐢",j:"𝐣",k:"𝐤",l:"𝐥",m:"𝐦",
+    n:"𝐧",o:"𝐨",p:"𝐩",q:"𝐪",r:"𝐫",s:"𝐬",t:"𝐭",u:"𝐮",v:"𝐯",w:"𝐰",x:"𝐱",y:"𝐲",z:"𝐳",
+    "0":"𝟎","1":"𝟏","2":"𝟐","3":"𝟑","4":"𝟒",
+    "5":"𝟓","6":"𝟔","7":"𝟕","8":"𝟖","9":"𝟗"
   };
 
-  return text.split("").map(char => map[char] || char).join("");
+  return String(text).split("").map(c => map[c] || c).join("");
+}
+
+function val(value, fallback = "N/A") {
+  return value !== undefined && value !== null && value !== ""
+    ? value
+    : fallback;
 }
 
 module.exports = {
-
   config: {
     name: "ffinfo",
     prefix: false,
@@ -59,73 +51,34 @@ module.exports = {
     const messageID = event.messageID;
 
     // VIP Checker
-    let activeVIP;
-
     try {
-      activeVIP = await VIP.findOne({
+      const activeVIP = await VIP.findOne({
         uid: senderID,
         expiry: { $gt: Date.now() }
       });
 
-    } catch (e) {
-
-      if (api && api.sendMessage) {
-        await api.sendMessage(
-          toQuizFont(`Database error: ${e.message}`),
-          threadID,
-          messageID
-        );
-
-        api.setMessageReaction(
-          "❌",
-          messageID,
-          () => {},
-          true
-        );
-
-      } else {
+      if (!activeVIP) {
         await message.reply(
-          toQuizFont(`Database error: ${e.message}`)
+          toQuizFont("❌ This command is only for VIP users! Type '/vip buy' to get VIP.")
         );
+
+        if (api?.setMessageReaction) {
+          api.setMessageReaction("❌", messageID, () => {}, true);
+        }
+
+        return;
       }
 
-      return;
+    } catch (err) {
+      console.error("VIP Database Error:", err);
+
+      return message.reply(
+        toQuizFont("❌ Database error. Please try again later.")
+      );
     }
 
-    if (!activeVIP) {
-
-      if (api && api.sendMessage) {
-
-        await api.sendMessage(
-          toQuizFont(
-            "❌ This command is only for VIP users! Type '/vip buy' to get VIP."
-          ),
-          threadID,
-          messageID
-        );
-
-        api.setMessageReaction(
-          "❌",
-          messageID,
-          () => {},
-          true
-        );
-
-      } else {
-
-        await message.reply(
-          toQuizFont(
-            "❌ This command is only for VIP users! Type '/vip buy' to get VIP."
-          )
-        );
-
-      }
-
-      return;
-    }
-
-    // Validate input
-    if (args.length < 1) {
+    // Validate UID
+    if (!args[0]) {
       return message.reply(
         toQuizFont("⚠️ Usage: ffinfo <uid>")
       );
@@ -135,245 +88,186 @@ module.exports = {
 
     if (!/^\d{5,15}$/.test(uid)) {
       return message.reply(
-        toQuizFont(
-          "⚠️ Invalid UID. Please provide a valid Free-Fire UID."
-        )
+        toQuizFont("⚠️ Invalid Free Fire UID.")
       );
     }
 
-    // Fetch data
+    let waiting;
+
     try {
 
-      const waiting = await message.reply(
-        toQuizFont("💫 Gathering data, please wait...")
+      // Waiting Message
+      waiting = await message.reply(
+        toQuizFont("💫 Gathering Free Fire player data...")
       );
 
-      // Fetch API configuration from GitHub
-      let apiBase;
-
-      try {
-
-        const apiConfig = await axios.get(nix);
-
-        apiBase = apiConfig.data && apiConfig.data.api;
-
-        if (!apiBase) {
-
-          if (waiting && waiting.messageID) {
-            await message.unsend(waiting.messageID);
-          }
-
-          return message.reply(
-            toQuizFont(
-              "❌ API configuration is missing."
-            )
-          );
+      // Fetch API
+      const res = await axios.get(API, {
+        params: { uid },
+        timeout: 20000,
+        headers: {
+          Accept: "application/json"
         }
+      });
 
-      } catch (configError) {
-
-        console.error("API Config Fetch Error:", configError);
-
-        if (waiting && waiting.messageID) {
-          await message.unsend(waiting.messageID);
-        }
-
-        return message.reply(
-          toQuizFont(
-            "❌ Failed to fetch API configuration."
-          )
-        );
-      }
-
-      // Free Fire API
-      const url = `${apiBase}/api/ffinfo?uid=${uid}`;
-
-      const res = await axios.get(url);
       const data = res.data;
 
-      if (waiting && waiting.messageID) {
-        await message.unsend(waiting.messageID);
-      }
+      if (!data || data.status !== true || !data.player) {
+        if (waiting?.messageID) {
+          await message.unsend(waiting.messageID).catch(() => {});
+        }
 
-      if (!data || !data.basicInfo) {
         return message.reply(
-          toQuizFont(
-            "❌ Player not found or API error."
-          )
+          toQuizFont("❌ Player not found or API error.")
         );
       }
 
-      // Destructure returned data
-      const basicInfo = data.basicInfo;
-      const captainBasicInfo = data.captainBasicInfo || {};
-      const clanBasicInfo = data.clanBasicInfo || {};
-      const creditScoreInfo = data.creditScoreInfo || {};
-      const diamondCostRes = data.diamondCostRes || {};
-      const petInfo = data.petInfo || {};
-      const profileInfo = data.profileInfo || {};
-      const socialInfo = data.socialInfo || {};
+      // Player Data
+      const player = data.player || {};
+      const ranks = data.ranks || {};
 
-      // Build reply
+      const br = ranks.br || {};
+      const cs = ranks.cs || {};
+
+      const raw = data.raw || {};
+
+      const basic = raw.basicInfo || {};
+      const clan = raw.clanBasicInfo || {};
+      const petRaw = raw.petInfo || {};
+      const profile = raw.profileInfo || {};
+      const socialRaw = raw.socialInfo || {};
+      const creditRaw = raw.creditScoreInfo || {};
+      const diamondRaw = raw.diamondCostRes || {};
+
+      const guild = data.guild || {};
+      const pet = data.pet || {};
+      const social = data.social || {};
+      const credit = data.creditScore || {};
+      const diamonds = data.diamonds || {};
+
+      const clothes = player.clothes || profile.clothes || [];
+      const skills = player.equippedSkills || profile.equipedSkills || [];
+
+      // Build Reply
       const replyText = `
 
-━━━━━━━━━━━━━ FREE FIRE PLAYER INFO ━━━━━━━━━
+━━━━━━━━━━ FREE FIRE PLAYER INFO ━━━━━━━━━━
 
-❍ Name: ${basicInfo.nickname ?? "N/A"}
+❍ Name: ${val(player.nickname, basic.nickname)}
 
-❍ UID: ${basicInfo.accountId ?? uid}
+❍ UID: ${val(player.uid, uid)}
 
-❍ Region: ${basicInfo.region ?? "N/A"}
+❍ Region: ${val(player.regionName, player.region)}
 
-❍ Level: ${basicInfo.level ?? "N/A"}
+❍ Region Flag: ${val(player.regionFlag)}
 
-❍ Likes: ${basicInfo.liked ?? "N/A"}
+❍ Level: ${val(player.level, basic.level)}
 
-❍ Rank: ${basicInfo.rank ?? "N/A"}
+❍ Likes: ${val(player.likes, basic.liked)}
 
-❍ Ranking Points: ${basicInfo.rankingPoints ?? "N/A"}
+❍ Account Type: ${val(player.accountType, basic.accountType)}
 
-❍ CS Rank: ${basicInfo.csRank ?? "N/A"}
+❍ Experience: ${val(player.exp, basic.exp)}
 
-❍ CS Ranking Points: ${basicInfo.csRankingPoints ?? "N/A"}
+❍ Season ID: ${val(player.seasonId, basic.seasonId)}
 
-❍ Max CS Rank: ${basicInfo.csMaxRank ?? "N/A"}
+❍ Badge ID: ${val(player.badgeId, basic.badgeId)}
 
-❍ Max Rank: ${basicInfo.maxRank ?? "N/A"}
+❍ Avatar ID: ${val(player.avatarId, profile.avatarId)}
 
-❍ Experience: ${basicInfo.exp ?? "N/A"}
+❍ Banner ID: ${val(player.bannerId)}
 
-❍ Season ID: ${basicInfo.seasonId ?? "N/A"}
+❍ Created At: ${val(player.createdAt)}
 
-❍ Release Version: ${basicInfo.releaseVersion ?? "N/A"}
+❍ Last Login: ${val(player.lastLoginAt)}
 
 
-━━━━━━━━━━━━━ CAPTAIN INFO ━━━━━━━━━
+━━━━━━━━━━━━━━ RANK INFO ━━━━━━━━━━━━━━
 
-❍ Captain Name: ${captainBasicInfo.nickname ?? "N/A"}
+❍ BR Rank: ${val(br.current, basic.rank)}
 
-❍ Captain UID: ${captainBasicInfo.accountId ?? "N/A"}
+❍ BR Rank Code: ${val(br.currentCode)}
 
-❍ Captain Level: ${captainBasicInfo.level ?? "N/A"}
+❍ BR Max Rank: ${val(br.max, basic.maxRank)}
 
-❍ Captain Rank: ${captainBasicInfo.rank ?? "N/A"}
+❍ BR Points: ${val(br.points, basic.rankingPoints)}
 
-❍ Captain Ranking Points: ${captainBasicInfo.rankingPoints ?? "N/A"}
+❍ CS Rank: ${val(cs.current, basic.csRank)}
 
-❍ Captain CS Rank: ${captainBasicInfo.csRank ?? "N/A"}
+❍ CS Rank Code: ${val(cs.currentCode)}
 
-❍ Captain CS Ranking Points: ${captainBasicInfo.csRankingPoints ?? "N/A"}
+❍ CS Max Rank: ${val(cs.max, basic.csMaxRank)}
 
-❍ Captain Experience: ${captainBasicInfo.exp ?? "N/A"}
+❍ CS Points: ${val(cs.points, basic.csRankingPoints)}
 
+❍ Prime Season Progress: ${val(ranks.primeSeasonProgress, basic.primeSeasonProgress)}
 
-━━━━━━━━━━━━━ CLAN INFO ━━━━━━━━━
 
-❍ Clan Name: ${clanBasicInfo.clanName ?? "N/A"}
+━━━━━━━━━━━━━━ GUILD INFO ━━━━━━━━━━━━━━
 
-❍ Clan Level: ${clanBasicInfo.clanLevel ?? "N/A"}
+❍ Guild Name: ${val(guild.name, clan.clanName)}
 
-❍ Members: ${clanBasicInfo.memberNum ?? "N/A"} / ${clanBasicInfo.capacity ?? "N/A"}
+❍ Guild ID: ${val(guild.id, clan.clanId)}
 
-❍ Clan ID: ${clanBasicInfo.clanId ?? "N/A"}
+❍ Guild Level: ${val(guild.level, clan.clanLevel)}
 
-❍ Captain ID: ${clanBasicInfo.captainId ?? "N/A"}
+❍ Members: ${val(guild.members, clan.memberNum)}
 
+❍ Capacity: ${val(guild.capacity, clan.capacity)}
 
-━━━━━━━━━━━━━ PET INFO ━━━━━━━━━
+❍ Captain ID: ${val(guild.captainId, clan.captainId)}
 
-❍ Pet Name: ${petInfo.name ?? "N/A"}
 
-❍ Pet Level: ${petInfo.level ?? "N/A"}
+━━━━━━━━━━━━━━ PET INFO ━━━━━━━━━━━━━━
 
-❍ Pet Skill ID: ${petInfo.selectedSkillId ?? petInfo.skinId ?? "N/A"}
+❍ Pet Name: ${val(pet.name, petRaw.name)}
 
-❍ Pet Experience: ${petInfo.exp ?? "N/A"}
+❍ Pet ID: ${val(pet.id, petRaw.id)}
 
-❍ Pet ID: ${petInfo.id ?? "N/A"}
+❍ Pet Level: ${val(pet.level, petRaw.level)}
 
+❍ Pet Experience: ${val(pet.exp, petRaw.exp)}
 
-━━━━━━━━━━━━━ PROFILE INFO ━━━━━━━━━
+❍ Pet Skill ID: ${val(pet.selectedSkillId, petRaw.selectedSkillId)}
 
-❍ Avatar ID: ${profileInfo.avatarId ?? "N/A"}
 
-❍ Unlock Type: ${profileInfo.unlockType ?? "N/A"}
+━━━━━━━━━━━━━━ PROFILE INFO ━━━━━━━━━━━━━━
 
-❍ Unlock Time: ${profileInfo.unlockTime ?? "N/A"}
+❍ Avatar ID: ${val(player.avatarId, profile.avatarId)}
 
-❍ Skin Color: ${profileInfo.skinColor ?? "N/A"}
+❍ Clothes IDs: ${Array.isArray(clothes) ? clothes.join(", ") || "None" : "N/A"}
 
-❍ Star Marked: ${profileInfo.isMarkedStar ? "Yes" : "No"}
+❍ Equipped Skills: ${Array.isArray(skills) ? skills.join(", ") || "None" : "N/A"}
 
-❍ Selected: ${profileInfo.isSelected ? "Yes" : "No"}
 
-❍ Awakened: ${profileInfo.isSelectedAwaken ? "Yes" : "No"}
+━━━━━━━━━━━━━━ SOCIAL INFO ━━━━━━━━━━━━━━
 
-❍ Clothes IDs: ${
-  Array.isArray(profileInfo.clothes)
-    ? profileInfo.clothes.join(", ")
-    : "N/A"
-}
+❍ Gender: ${val(social.gender, socialRaw.gender)}
 
-❍ Skill IDs: ${
-  Array.isArray(profileInfo.equipedSkills)
-    ? profileInfo.equipedSkills.join(", ")
-    : "N/A"
-}
+❍ Language: ${val(social.language, socialRaw.language)}
 
+❍ Signature: ${val(social.signature, socialRaw.signature)}
 
-━━━━━━━━━━━━━ SOCIAL INFO ━━━━━━━━━
+❍ Rank Show: ${val(social.rankShow, socialRaw.rankShow)}
 
-❍ Gender: ${
-  socialInfo.gender
-    ? String(socialInfo.gender).replace("Gender_", "")
-    : "N/A"
-}
 
-❍ Language: ${
-  socialInfo.language
-    ? String(socialInfo.language).replace("Language_", "")
-    : "N/A"
-}
+━━━━━━━━━━━━━━ CREDIT SCORE ━━━━━━━━━━━━━━
 
-❍ Signature: ${
-  socialInfo.signature
-    ? String(socialInfo.signature).replace(/\[.*?\]/g, "")
-    : "N/A"
-}
+❍ Score: ${val(credit.score, credit.creditScore ?? creditRaw.creditScore)}
 
-❍ Rank Show: ${socialInfo.rankShow ?? "N/A"}
+❍ State: ${val(credit.state, credit.rewardState ?? creditRaw.rewardState)}
 
 
-━━━━━━━━━━━━━ CREDIT SCORE ━━━━━━━━━
+━━━━━━━━━━━━━━ DIAMOND INFO ━━━━━━━━━━━━━━
 
-❍ Score: ${creditScoreInfo.creditScore ?? "N/A"}
+❍ Estimated Diamond Cost: ${val(diamonds.estimatedCost, diamondRaw.diamondCost)}
 
-❍ State: ${
-  creditScoreInfo.rewardState
-    ? String(creditScoreInfo.rewardState).replace(
-        "REWARD_STATE_",
-        ""
-      )
-    : "N/A"
-}
 
-❍ End Time: ${
-  creditScoreInfo.periodicSummaryEndTime ?? "N/A"
-}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+✨ ALL DATA AUTO-UPDATED ✨
 
-━━━━━━━━━━━━━ DIAMOND COST ━━━━━━━━━
-
-❍ Diamond Cost: ${
-  diamondCostRes.diamondCost ?? "N/A"
-}
-
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-✨ ALL DATA AUTO-UPDATED FROM FREE FIRE SERVER ✨
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Powered by
 
@@ -381,17 +275,50 @@ Powered by
 
 `;
 
+      // Outfit Image
+      const outfitURL = data.media?.outfitImageUrl;
+
+      // Remove waiting message
+      if (waiting?.messageID) {
+        await message.unsend(waiting.messageID).catch(() => {});
+      }
+
+      // Send Image + Info
+      if (outfitURL) {
+        try {
+          const img = await axios.get(outfitURL, {
+            responseType: "stream",
+            timeout: 15000
+          });
+
+          return message.reply({
+            body: toQuizFont(replyText),
+            attachment: img.data
+          });
+
+        } catch (imgError) {
+          console.error("FF Image Error:", imgError.message);
+        }
+      }
+
+      // Fallback Text
       return message.reply({
         body: toQuizFont(replyText)
       });
 
     } catch (err) {
 
-      console.error("FFInfo Error:", err);
+      console.error("FFInfo Error:", err.response?.data || err.message);
+
+      if (waiting?.messageID) {
+        await message.unsend(waiting.messageID).catch(() => {});
+      }
 
       return message.reply(
         toQuizFont(
-          "❌ Error while retrieving data, try again later."
+          err.code === "ECONNABORTED"
+            ? "❌ API Timeout. Please try again."
+            : "❌ Error while retrieving player data. Try again later."
         )
       );
     }
