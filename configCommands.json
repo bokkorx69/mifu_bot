@@ -43,7 +43,9 @@
       "enable": true
     }
   },
-  "commandUnload": [],
+  "commandUnload": [
+    "bby.js"
+  ],
   "commandEventUnload": [
     "welcome.js"
   ]
