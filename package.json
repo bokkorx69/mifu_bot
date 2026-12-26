@@ -58,7 +58,6 @@
     "request": "*",
     "searchitunes": "*",
     "sequelize": "*",
-    "shadowx-fca": "^10.8.0",
     "sharp": "*",
     "socket.io": "*",
     "socket.io-client": "*",
