@@ -1,15 +1,15 @@
 [
   {
     "key": "c_user",
-    "value": "61597208330518",
+    "value": "61577375654082",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-26T16:37:48.562Z",
-    "lastAccessed": "2026-12-26T16:37:54.301Z",
+    "creation": "2026-12-27T15:15:39.962Z",
+    "lastAccessed": "2026-12-27T15:15:51.816Z",
     "secure": true,
     "httpOnly": false,
-    "expires": "2027-12-26T16:37:56.000Z"
+    "expires": "2027-12-27T15:14:47.000Z"
   },
   {
     "key": "datr",
@@ -17,34 +17,34 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-26T16:37:48.580Z",
-    "lastAccessed": "2026-12-26T16:37:54.301Z",
+    "creation": "2026-12-27T15:15:40.034Z",
+    "lastAccessed": "2026-12-27T15:15:51.816Z",
     "secure": true,
     "httpOnly": true,
     "expires": "2027-12-15T15:36:44.000Z"
   },
   {
     "key": "fr",
-    "value": "1a9CGStz84tiIcAzY.AWekZhJ9aatnfMfPtbHyBTRNoHQhUVUvvVN-F9whtClEd0eFx8Q.BrL-1k..AAA.0.0.BrL-1k.AWcX-gbSi2D_BJqbyqaC8ttRKs4",
+    "value": "14WGEUlynLU87VdTN.AWeb9wXgVUzkBjetdjp4sE88VwXYbeN5mUmTuJbPVf9mOcy1TlM.BrMStn..AAA.0.0.BrMSuc.AWclXeFGUUN0QQ5ZoQ6afbHjbA4",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-26T16:37:48.583Z",
-    "lastAccessed": "2026-12-26T16:37:54.301Z",
+    "creation": "2026-12-27T15:15:40.039Z",
+    "lastAccessed": "2026-12-27T15:15:51.816Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-03-26T16:37:56.000Z"
+    "expires": "2027-03-27T15:15:40.000Z"
   },
   {
     "key": "xs",
-    "value": "13%3AxcvXXh-qwITZaw%3A2%3A1798302313%3A-1%3A-1%3A%3AAc2OfRXqV_uEZooJH5lbZPoa71I4G5_NsvHOhJQOXA",
+    "value": "28%3A7QcuhPYpXSql-g%3A2%3A1798384482%3A-1%3A-1%3A%3AAc3-_OBuBbu0FkM43gCtcdEWn18qMUQ9bh9YVmcklQ",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-26T16:37:48.585Z",
-    "lastAccessed": "2026-12-26T16:37:54.301Z",
+    "creation": "2026-12-27T15:15:40.047Z",
+    "lastAccessed": "2026-12-27T15:15:51.816Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-12-26T16:37:56.000Z"
+    "expires": "2027-12-27T15:14:47.000Z"
   }
 ]
