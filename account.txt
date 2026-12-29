@@ -5,46 +5,34 @@
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-27T15:15:39.962Z",
-    "lastAccessed": "2026-12-27T15:15:51.816Z",
+    "creation": "2026-12-29T03:10:43.288Z",
+    "lastAccessed": "2026-12-29T03:11:29.282Z",
     "secure": true,
     "httpOnly": false,
-    "expires": "2027-12-27T15:14:47.000Z"
-  },
-  {
-    "key": "datr",
-    "value": "DjrzavXwZOu101a-8qs5FaLH",
-    "domain": "facebook.com",
-    "path": "/",
-    "hostOnly": false,
-    "creation": "2026-12-27T15:15:40.034Z",
-    "lastAccessed": "2026-12-27T15:15:51.816Z",
-    "secure": true,
-    "httpOnly": true,
-    "expires": "2027-12-15T15:36:44.000Z"
+    "expires": "2027-12-29T03:09:18.000Z"
   },
   {
     "key": "fr",
-    "value": "14WGEUlynLU87VdTN.AWeb9wXgVUzkBjetdjp4sE88VwXYbeN5mUmTuJbPVf9mOcy1TlM.BrMStn..AAA.0.0.BrMSuc.AWclXeFGUUN0QQ5ZoQ6afbHjbA4",
+    "value": "13zIRF3Y0LpF4KorQ.AWd5XZpUJq-6pS-rVrinja9ylMSCOufxryAwAkphVFgJnvNVVks.BrMyRf..AAA.0.0.BrMyS0.AWdThMCbVo_xVHg86SFgH5rSQEg",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-27T15:15:40.039Z",
-    "lastAccessed": "2026-12-27T15:15:51.816Z",
+    "creation": "2026-12-29T03:10:43.406Z",
+    "lastAccessed": "2026-12-29T03:11:29.282Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-03-27T15:15:40.000Z"
+    "expires": "2027-03-29T03:10:44.000Z"
   },
   {
     "key": "xs",
-    "value": "28%3A7QcuhPYpXSql-g%3A2%3A1798384482%3A-1%3A-1%3A%3AAc3-_OBuBbu0FkM43gCtcdEWn18qMUQ9bh9YVmcklQ",
+    "value": "38%3AxDSsiTKQG93HbQ%3A2%3A1798513754%3A-1%3A-1%3A%3AAc0MqpkazNooBsbBBGuY9g7LPzKHKVp--SjGjVoxwA",
     "domain": "facebook.com",
     "path": "/",
     "hostOnly": false,
-    "creation": "2026-12-27T15:15:40.047Z",
-    "lastAccessed": "2026-12-27T15:15:51.816Z",
+    "creation": "2026-12-29T03:10:43.421Z",
+    "lastAccessed": "2026-12-29T03:11:29.282Z",
     "secure": true,
     "httpOnly": true,
-    "expires": "2027-12-27T15:14:47.000Z"
+    "expires": "2027-12-29T03:09:18.000Z"
   }
 ]
